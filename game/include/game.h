@@ -23,6 +23,18 @@ enum class TileType {
 #pragma endregion
 
 #pragma region myStructs
+struct Sprite {
+
+	utils::Texture texture;
+	int cols;
+	int frames;
+	float frameTime;
+	float accumulatedTime;
+	int currentFrame;
+
+};
+
+
 
 #pragma endregion
 
