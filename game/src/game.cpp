@@ -28,6 +28,8 @@ void Update(float elapsedSec)
 // Delete textures and free other resources here.
 void End()
 {
+	delete[] g_pGrid;
+	g_pGrid = nullptr;
 }
 
 #pragma endregion gameFunctions
