@@ -13,18 +13,25 @@ float g_WindowHeight{ 720.f };
 #pragma region myEnums
 
 enum class TileType {
-	Floor,
-	Wall,
-	Exit,
-	PlayerSpawn,
-	Empty
+	floor,
+	wall,
+	wxit,
+	playerSpawn,
+	empty
+};
+
+enum class AnimationType {
+	idle,
+	run,
+	walk,
+	jump
 };
 
 #pragma endregion
 
 #pragma region myStructs
-struct Sprite {
 
+struct Sprite {
 	utils::Texture texture;
 	int cols;
 	int frames;
@@ -35,10 +42,14 @@ struct Sprite {
 };
 
 
-
 #pragma endregion
 
 #pragma region myVariables
+
+int g_TileMapLenght{};
+TileType* arr_TileMap{ new TileType[g_TileMapLenght] };
+
+
 
 #pragma endregion
 
