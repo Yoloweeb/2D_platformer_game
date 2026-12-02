@@ -7,11 +7,7 @@ using namespace utils;
 // Load textures and initialize other resources here.
 void Start()
 {
-	g_pGrid = new TileType*[g_GridHeight]; // creates an array of row pointers
-
-	for (int row{ 0 }; row < g_GridHeight; ++row) { // repeats for all rows
-		g_pGrid[row] = new TileType[g_GridWidth]; // creates an array of 20 tiles for each row
-	}
+	AllocateGrid();
 }
 
 // Draw your game objects here.
@@ -28,11 +24,7 @@ void Update(float elapsedSec)
 // Delete textures and free other resources here.
 void End()
 {
-	// deletes the rows
-	for (int row{ 0 }; row < g_GridHeight; ++row) { 
-		delete[] g_pGrid;
-		g_pGrid = nullptr;
-	}
+	FreeGrid();
 }
 
 #pragma endregion gameFunctions
@@ -67,5 +59,21 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 #pragma endregion inputHandling
 
 #pragma region myFunctionDefinitions
+
+void AllocateGrid() {
+	g_pGrid = new TileType * [g_GridHeight]; // creates an array of row pointers
+
+	for (int row{ 0 }; row < g_GridHeight; ++row) { // repeats for all rows
+		g_pGrid[row] = new TileType[g_GridWidth]; // creates an array of 20 tiles for each row
+	}
+}
+
+void FreeGrid() {
+	// deletes the rows
+	for (int row{ 0 }; row < g_GridHeight; ++row) {
+		delete[] g_pGrid;
+		g_pGrid = nullptr;
+	}
+}
 
 #pragma endregion

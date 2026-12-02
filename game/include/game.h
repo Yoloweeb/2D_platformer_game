@@ -52,5 +52,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 
 #pragma region myFunctionDeclarations
 
+void AllocateGrid();
+void FreeGrid();
 
 #pragma endregion
