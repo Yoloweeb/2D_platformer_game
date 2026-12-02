@@ -23,10 +23,28 @@ enum class TileType {
 #pragma endregion
 
 #pragma region myStructs
+struct Sprite {
+
+	utils::Texture texture;
+	int cols;
+	int frames;
+	float frameTime;
+	float accumulatedTime;
+	int currentFrame;
+
+};
+
+
 
 #pragma endregion
 
 #pragma region myVariables
+
+int g_TileMapLenght{};
+TileType* g_ArrTileMap{ new TileType[g_TileMapLenght] };
+
+const int nrCharacterTexture{ 5 };
+utils::Texture g_ArrCharacterTexture[nrCharacterTexture]{};
 
 #pragma endregion
 
