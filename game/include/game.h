@@ -52,4 +52,5 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 
 #pragma region myFunctionDeclarations
 
+
 #pragma endregion
