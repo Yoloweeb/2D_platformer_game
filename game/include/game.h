@@ -40,6 +40,10 @@ struct Sprite {
 
 #pragma region myVariables
 
+int g_GridWidth{ 20 };
+int g_GridHeight{ 12 };
+
+TileType** g_pGrid{ nullptr };
 const int nrCharacterTexture{ 5 };
 utils::Texture g_ArrCharacterTexture[nrCharacterTexture]{};
 
@@ -61,5 +65,8 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 #pragma endregion inputHandling
 
 #pragma region myFunctionDeclarations
+
+void AllocateGrid();
+void FreeGrid();
 
 #pragma endregion
