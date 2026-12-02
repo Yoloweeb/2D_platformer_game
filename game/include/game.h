@@ -40,9 +40,6 @@ struct Sprite {
 
 #pragma region myVariables
 
-int g_TileMapLenght{};
-TileType* g_ArrTileMap{ new TileType[g_TileMapLenght] };
-
 const int nrCharacterTexture{ 5 };
 utils::Texture g_ArrCharacterTexture[nrCharacterTexture]{};
 
