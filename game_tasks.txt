@@ -1,0 +1,56 @@
+Here is the project broken down into the smallest possible programming problems to solve, ordered sequentially:
+
+* **Repository & Setup**
+* How do we configure `.gitignore` to ignore Visual Studio temporary files?
+* How do we set up the Prog1 engine window to stay within $1280 \times 720$ pixels?
+* How do we define our tile types using an `enum`?
+
+
+* **Memory Management**
+* How do we allocate the row pointer array for a 2D grid using `new` without standard containers?
+* How do we allocate column memory for each row in the 2D grid?
+* How do we write a loop to safely free each row's column memory using `delete[]`?
+* How do we free the row pointer array itself to prevent memory leaks?
+
+
+* **Console Hook**
+* How do we detect when the `i` key is pressed during gameplay?
+* How do we print game rules, controls, and team names to the console window?
+
+
+* **Player Physics & Movement**
+* How do we create a C-style struct to store player coordinates, velocities, and health?
+* How do we update the player's horizontal position based on velocity?
+* How do we read left/right key inputs to alter horizontal velocity?
+* How do we apply friction to slow the player down when no keys are pressed?
+* How do we continuously add gravity to increase downward vertical velocity?
+* How do we update the player's vertical position based on vertical velocity?
+* How do we apply an upward velocity boost when the jump key is pressed?
+
+
+* **Tile Collision Detection**
+* How do we convert player pixel coordinates into 2D grid row and column indices?
+* How do we check if a target grid cell contains a solid obstacle?
+* How do we move the player horizontally and check/resolve wall collisions independently?
+* How do we move the player vertically and check/resolve floor/ceiling collisions independently?
+
+
+* **Procedural Stages**
+* How do we store a handcrafted room layout as a static C-style 2D array?
+* How do we write a function to copy static room templates into our dynamic level grid?
+* How do we detect when the player collides with the exit door tile?
+* How do we trigger the stage transition sequence (free old grid, increment stage, allocate new grid)?
+
+
+* **Combat & Hazards**
+* How do we create a C-style struct and array for enemy entities?
+* How do we update enemy positions so they patrol back and forth?
+* How do we check for bounding box collisions between the player and enemies or spikes?
+* How do we decrease player health and apply knockback when taking damage?
+
+
+* **Video & Submission**
+* How do we record a 1-minute gameplay video without showing any source code?
+* How do we compress the gameplay video into an H.264 `.mpg` file under 100MB?
+* How do we clean the Visual Studio solution and delete the hidden `.vs` folder?
+* How do we compress the project folder and video into a single archive for Leho?
