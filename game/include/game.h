@@ -4,9 +4,9 @@
 
 #pragma region gameInformation
 
-std::string g_WindowTitle{ "DAE12 LastName FirstName - platformer" };
-float g_WindowWidth{ 800.f };
-float g_WindowHeight{ 600.f };
+std::string g_WindowTitle{ "DAE12 Mai Andy, Pavlova Ema - platformer roguelike" };
+float g_WindowWidth{ 1280.f };
+float g_WindowHeight{ 720.f };
 
 #pragma endregion gameInformation
 
