@@ -10,6 +10,18 @@ float g_WindowHeight{ 720.f };
 
 #pragma endregion gameInformation
 
+#pragma region myEnums
+
+enum class TileType {
+	Floor,
+	Wall,
+	Exit,
+	PlayerSpawn,
+	Empty
+};
+
+#pragma endregion
+
 #pragma region myStructs
 
 #pragma endregion
