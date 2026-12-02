@@ -28,6 +28,11 @@ enum class TileType {
 
 #pragma region myVariables
 
+int g_GridWidth{ 20 };
+int g_GridHeight{ 12 };
+
+TileType** g_pGrid{ nullptr };
+
 #pragma endregion
 
 #pragma region gameFunctions

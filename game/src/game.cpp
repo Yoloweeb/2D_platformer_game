@@ -7,6 +7,11 @@ using namespace utils;
 // Load textures and initialize other resources here.
 void Start()
 {
+	g_pGrid = new TileType*[g_GridHeight]; // creates an array of row pointers
+
+	for (int row{ 0 }; row < g_GridHeight; ++row) { // repeats for all rows
+		g_pGrid[row] = new TileType[g_GridWidth]; // creates an array of 20 tiles for each row
+	}
 }
 
 // Draw your game objects here.
