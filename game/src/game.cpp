@@ -1344,6 +1344,7 @@ void UpdateEnemy(float elapsedSec)
 			stepTime = maxPhysicsStep;
 		}
 
+		UpdateEnemyHorizontalMovement(g_TestEnemy, stepTime);
 		UpdateEnemyVerticalMovement(g_TestEnemy, stepTime);
 
 		remainingTime -= stepTime;
@@ -1397,7 +1398,51 @@ void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec)
 	ResolveEnemyHorizontalCollision(enemy);
 }
 
-void ResolveEnemyHorizontalCollision(Enemy& enemy) {
+void ResolveEnemyHorizontalCollision(Enemy& enemy)
+{
+	const int firstRow
+	{
+		static_cast<int>(enemy.position.y / tileSize)
+	};
 
+	const int lastRow
+	{
+		static_cast<int>((enemy.position.y + g_EnemySize - 0.001f) / tileSize)
+	};
+
+	if (enemy.facingRight)
+	{
+		const int col
+		{
+			static_cast<int>((enemy.position.x + g_EnemySize - 0.001f) / tileSize)
+		};
+
+		for (int row{ firstRow }; row <= lastRow; ++row)
+		{
+			if (IsSolidTile(row, col))
+			{
+				enemy.position.x = col * tileSize - g_EnemySize;
+				enemy.facingRight = false;
+				return;
+			}
+		}
+	}
+	else
+	{
+		const int col
+		{
+			static_cast<int>(enemy.position.x / tileSize)
+		};
+
+		for (int row{ firstRow }; row <= lastRow; ++row)
+		{
+			if (IsSolidTile(row, col))
+			{
+				enemy.position.x = (col + 1) * tileSize;
+				enemy.facingRight = true;
+				return;
+			}
+		}
+	}
 }
 #pragma endregion
