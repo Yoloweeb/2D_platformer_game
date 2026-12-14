@@ -173,6 +173,7 @@ void Draw()
 	DrawCoinScore(g_CoinScore);
 	DrawAttackHitbox();
 	DrawHealthBar();
+	DrawBossHealthBar();
 }
 
 // Handle gameplay, movement and collisions here.
@@ -2377,5 +2378,63 @@ void UpdateBoss(Enemy& enemy, float elapsedSec)
 	enemy.isMoving = false;
 
 	UpdateEnemyAnimation(enemy, elapsedSec);
+}
+
+void DrawBossHealthBar()
+{
+	if (g_RoomRoute[g_CurrentStage] != RoomId::boss ||
+		g_EnemyCount[g_CurrentStage] == 0)
+	{
+		return;
+	}
+
+	const Enemy& boss{ g_RoomEnemies[g_CurrentStage][0] };
+
+	if (!boss.isAlive || boss.maxHealth <= 0.f)
+	{
+		return;
+	}
+
+	const float barWidth{ 600.f };
+	const float barHeight{ 20.f };
+
+	const float barX
+	{
+		(g_WindowWidth - barWidth) / 2.f
+	};
+
+	const float barY
+	{
+		g_WindowHeight - 40.f
+	};
+
+	const float healthRatio
+	{
+		boss.currentHealth / boss.maxHealth
+	};
+
+	// Border
+	utils::SetColor(0.8f, 0.7f, 0.5f);
+	utils::FillRect(
+		barX - 2.f,
+		barY - 2.f,
+		barWidth + 4.f,
+		barHeight + 4.f);
+
+	// Background
+	utils::SetColor(0.2f, 0.08f, 0.08f);
+	utils::FillRect(
+		barX,
+		barY,
+		barWidth,
+		barHeight);
+
+	// Remaining health
+	utils::SetColor(0.8f, 0.1f, 0.1f);
+	utils::FillRect(
+		barX,
+		barY,
+		barWidth * healthRatio,
+		barHeight);
 }
 #pragma endregion
