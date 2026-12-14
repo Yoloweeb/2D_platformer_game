@@ -40,6 +40,12 @@ enum class CharState {
 	climb
 };
 
+enum class EnemyState {
+	patrol,
+	chase,
+	attack
+};
+
 #pragma endregion
 
 #pragma region myStructs
@@ -61,6 +67,15 @@ struct Enemy
 	float currentHealth;
 	float maxHealth;
 	bool isAlive;
+
+	float velocityY;
+	bool isGrounded;
+	bool facingRight;
+
+	EnemyState state;
+	bool isAttacking;
+	float attackTimer;
+	float attackCooldownTimer;
 };
 
 
@@ -124,7 +139,18 @@ bool g_HasAttackHit{};
 const float g_EnemySize{ 56.f };
 const float g_EnemyMaxHealth{ 100.f };
 
+const float g_EnemyGravity{ 1800.f };
+const float g_EnemyMoveSpeed{ 100.f };
+
 Enemy g_TestEnemy{};
+
+const float g_EnemyDetectionRange{ 250.f };
+const float g_EnemyAttackRange{ 60.f };
+const float g_EnemyVerticalRange{ 40.f };
+
+const float g_EnemyAttackDamage{ 20.f };
+const float g_EnemyAttackWindup{ 0.3f };
+const float g_EnemyAttackCooldown{ 1.f };
 
 #pragma endregion
 
@@ -215,5 +241,20 @@ void DamageEnemy(Enemy& enemy, float damage);
 Rectf GetEnemyHitbox(const Enemy& enemy);
 bool IsOverlapping(const Rectf& rect1, const Rectf& rect2);
 void UpdateCombat();
+
+void UpdateEnemy(float elapsedSec);
+void UpdateEnemyVerticalMovement(Enemy& enemy, float elapsedSec);
+void ResolveEnemyVerticalCollision(Enemy& enemy);
+void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec);
+void ResolveEnemyHorizontalCollision(Enemy& enemy);
+bool HasGroundAhead(const Enemy& enemy);
+
+void UpdateEnemyState(Enemy& enemy);
+void FacePlayer(Enemy& enemy);
+
+void EnemyAttack(Enemy& enemy);
+void UpdateEnemyAttack(Enemy& enemy, float elapsedSec);
+Rectf GetEnemyAttackHitbox(const Enemy& enemy);
+Rectf GetPlayerHitbox();
 
 #pragma endregion
