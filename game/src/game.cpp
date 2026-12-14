@@ -2903,8 +2903,6 @@ void DrawVictoryScreen()
 	{
 		utils::DrawTexture(g_VictoryTexture, destRect);
 	}
-
-	DrawCoinScore(g_CoinScore);
 }
 
 void DrawGameOverScreen()
@@ -2926,7 +2924,5 @@ void DrawGameOverScreen()
 	{
 		utils::DrawTexture(g_GameOverTexture, destRect);
 	}
-
-	DrawCoinScore(g_CoinScore);
 }
 #pragma endregion
