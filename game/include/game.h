@@ -69,6 +69,13 @@ enum class EnemyType
 	slime
 };
 
+enum class EnemyAnimationState
+{
+	idle,
+	run,
+	attack
+};
+
 struct Enemy
 {
 	Point2f position;
@@ -84,7 +91,6 @@ struct Enemy
 	bool isAttacking;
 	float attackTimer;
 	float attackCooldownTimer;
-
 	bool hasAttackHit;
 
 	EnemyType type;
@@ -92,8 +98,12 @@ struct Enemy
 	float moveSpeed;
 	float attackDamage;
 	bool isMoving;
-};
 
+	// Animation
+	EnemyAnimationState animationState;
+	int currentFrame;
+	float accumulatedTime;
+};
 
 
 #pragma endregion
@@ -304,5 +314,10 @@ Rectf GetEnemyAttackHitbox(const Enemy& enemy);
 Rectf GetPlayerHitbox();
 
 void ResetPlayerAttack();
+
+void UpdateEnemyAnimationState(Enemy& enemy);
+void UpdateEnemyAnimation(Enemy& enemy, float elapsedSec);
+void UpdateEnemyFrame(Enemy& enemy, const Sprite& sprite, float elapsedSec);
+void DrawEnemySprite(const Enemy& enemy, const Sprite& sprite);
 
 #pragma endregion

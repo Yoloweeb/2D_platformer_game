@@ -543,7 +543,7 @@ void InitalizeSprites()
 
 	g_ShroomAttack.cols = 6;
 	g_ShroomAttack.frames = 6;
-	g_ShroomAttack.frameTime = 0.2f;
+	g_ShroomAttack.frameTime = 0.1f;
 	g_ShroomAttack.accumulatedTime = 0;
 	g_ShroomAttack.currentFrame = 0;
 
@@ -1492,6 +1492,10 @@ void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position)
 	enemy.hasAttackHit = false;
 	enemy.attackTimer = 0.f;
 	enemy.attackCooldownTimer = 0.f;
+
+	enemy.animationState = EnemyAnimationState::idle;
+	enemy.currentFrame = 0;
+	enemy.accumulatedTime = 0.f;
 }
 
 void InitializeRoomEnemies()
@@ -2088,5 +2092,125 @@ void ResetPlayerAttack()
 	g_AttackTimer = 0.f;
 	g_AttackCooldownTimer = 0.f;
 	g_HasAttackHit = false;
+}
+
+void UpdateEnemyAnimationState(Enemy& enemy)
+{
+	EnemyAnimationState newState{ EnemyAnimationState::idle };
+
+	if (enemy.isAttacking)
+	{
+		newState = EnemyAnimationState::attack;
+	}
+	else if (enemy.isMoving)
+	{
+		newState = EnemyAnimationState::run;
+	}
+
+	if (enemy.animationState != newState)
+	{
+		enemy.animationState = newState;
+		enemy.currentFrame = 0;
+		enemy.accumulatedTime = 0.f;
+	}
+}
+
+void UpdateEnemyFrame(Enemy& enemy, const Sprite& sprite, float elapsedSec)
+{
+	enemy.accumulatedTime += elapsedSec;
+
+	while (enemy.accumulatedTime >= sprite.frameTime)
+	{
+		enemy.accumulatedTime -= sprite.frameTime;
+		++enemy.currentFrame;
+
+		if (enemy.currentFrame >= sprite.frames)
+		{
+			enemy.currentFrame = 0;
+		}
+	}
+}
+
+void UpdateEnemyAnimation(Enemy& enemy, float elapsedSec)
+{
+	UpdateEnemyAnimationState(enemy);
+
+	if (enemy.type == EnemyType::slime)
+	{
+		UpdateEnemyFrame(enemy, g_Slime, elapsedSec);
+		return;
+	}
+
+	switch (enemy.animationState)
+	{
+	case EnemyAnimationState::idle:
+		UpdateEnemyFrame(enemy, g_ShroomIdle, elapsedSec);
+		break;
+
+	case EnemyAnimationState::run:
+		UpdateEnemyFrame(enemy, g_ShroomRun, elapsedSec);
+		break;
+
+	case EnemyAnimationState::attack:
+	{
+		const float attackElapsed
+		{
+			g_EnemyAttackDuration - enemy.attackTimer
+		};
+
+		enemy.currentFrame = static_cast<int>(
+			attackElapsed / g_ShroomAttack.frameTime);
+
+		if (enemy.currentFrame >= g_ShroomAttack.frames)
+		{
+			enemy.currentFrame = g_ShroomAttack.frames - 1;
+		}
+
+		break;
+	}
+	}
+}
+
+void DrawEnemySprite(const Enemy& enemy, const Sprite& sprite)
+{
+	const int rows{ sprite.frames / sprite.cols };
+
+	const float frameWidth
+	{
+		sprite.texture.width / static_cast<float>(sprite.cols)
+	};
+
+	const float frameHeight
+	{
+		sprite.texture.height / static_cast<float>(rows)
+	};
+
+	const int frameCol{ enemy.currentFrame % sprite.cols };
+	const int frameRow{ enemy.currentFrame / sprite.cols };
+
+	const Rectf srcRect
+	{
+		frameCol * frameWidth,
+		frameRow * frameHeight,
+		frameWidth,
+		frameHeight
+	};
+
+	const Rectf dstRect
+	{
+		enemy.position.x,
+		enemy.position.y,
+		enemy.size,
+		enemy.size
+	};
+
+	if (enemy.facingRight || sprite.leftTexture.id == 0)
+	{
+		utils::DrawTexture(sprite.texture, dstRect, srcRect);
+	}
+	else
+	{
+		utils::DrawTexture(sprite.leftTexture, dstRect, srcRect);
+	}
 }
 #pragma endregion
