@@ -2196,16 +2196,18 @@ void DrawEnemySprite(const Enemy& enemy, const Sprite& sprite)
 	};
 
 	float drawSize{ enemy.size };
+	float offsetY{ 0.f };
 
 	if (enemy.type == EnemyType::mushroom)
 	{
 		drawSize *= g_MushroomVisualScale;
+		offsetY = g_MushroomVisualOffsetY;
 	}
 
 	const Rectf dstRect
 	{
 		enemy.position.x - (drawSize - enemy.size) / 2.f,
-		enemy.position.y - (drawSize - enemy.size),
+		enemy.position.y - (drawSize - enemy.size) + offsetY,
 		drawSize,
 		drawSize
 	};
