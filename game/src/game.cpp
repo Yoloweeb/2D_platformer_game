@@ -184,6 +184,7 @@ void Update(float elapsedSec)
 	const float moveDirection{ GetMoveDirection() };
 
 	UpdatePlayerMovement(elapsedSec, moveDirection);
+	UpdateEnemy(elapsedSec);
 	UpdateCombat();
 	UpdatePlayerAttack(elapsedSec);
 
@@ -1238,6 +1239,10 @@ void InitializeEnemy()
 	g_TestEnemy.maxHealth = g_EnemyMaxHealth;
 	g_TestEnemy.currentHealth = g_TestEnemy.maxHealth;
 	g_TestEnemy.isAlive = true;
+
+	g_TestEnemy.velocityY = 0.f;
+	g_TestEnemy.isGrounded = false;
+	g_TestEnemy.facingRight = true;
 }
 
 void DrawEnemy()
@@ -1309,6 +1314,72 @@ void UpdateCombat() {
 
 		std::cout << "Enemy HP: "
 			<< g_TestEnemy.currentHealth << '\n';
+	}
+}
+
+void UpdateEnemyVerticalMovement(Enemy& enemy, float elapsedSec)
+{
+	enemy.velocityY += g_EnemyGravity * elapsedSec;
+	enemy.position.y += enemy.velocityY * elapsedSec;
+
+	ResolveEnemyVerticalCollision(enemy);
+}
+
+void UpdateEnemy(float elapsedSec)
+{
+	if (!g_TestEnemy.isAlive)
+	{
+		return;
+	}
+
+	float remainingTime{ elapsedSec };
+	const float maxPhysicsStep{ 1.f / 60.f };
+
+	while (remainingTime > 0.f)
+	{
+		float stepTime{ remainingTime };
+
+		if (stepTime > maxPhysicsStep)
+		{
+			stepTime = maxPhysicsStep;
+		}
+
+		UpdateEnemyVerticalMovement(g_TestEnemy, stepTime);
+
+		remainingTime -= stepTime;
+	}
+}
+
+void ResolveEnemyVerticalCollision(Enemy& enemy) {
+	enemy.isGrounded = false;
+
+	const int firstCol{ static_cast<int>(enemy.position.x / tileSize) };
+	const int lastCol{ static_cast<int>((enemy.position.x + g_EnemySize - 0.001f) / tileSize) };
+
+	if (enemy.velocityY > 0.f)
+	{
+		const int row{ static_cast<int>((enemy.position.y + g_EnemySize - 0.001f) / tileSize) };
+		for (int col{ firstCol }; col <= lastCol; ++col)
+		{
+			if (IsSolidTile(row, col))
+			{
+				enemy.position.y = row * tileSize - g_EnemySize;
+				enemy.velocityY = 0.f;
+				enemy.isGrounded = true;
+			}
+		}
+	}
+	else if (enemy.velocityY < 0.f)
+	{
+		const int row{ static_cast<int>(enemy.position.y / tileSize) };
+		for (int col{ firstCol }; col <= lastCol; ++col)
+		{
+			if (IsSolidTile(row, col))
+			{
+				enemy.position.y = (row + 1) * tileSize;
+				enemy.velocityY = 0.f;
+			}
+		}
 	}
 }
 #pragma endregion

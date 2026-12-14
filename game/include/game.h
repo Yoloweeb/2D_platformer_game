@@ -61,6 +61,10 @@ struct Enemy
 	float currentHealth;
 	float maxHealth;
 	bool isAlive;
+
+	float velocityY;
+	bool isGrounded;
+	bool facingRight;
 };
 
 
@@ -123,6 +127,9 @@ bool g_HasAttackHit{};
 // Enemy
 const float g_EnemySize{ 56.f };
 const float g_EnemyMaxHealth{ 100.f };
+
+const float g_EnemyGravity{ 1800.f };
+const float g_EnemyMoveSpeed{ 100.f };
 
 Enemy g_TestEnemy{};
 
@@ -214,5 +221,9 @@ void DamageEnemy(Enemy& enemy, float damage);
 Rectf GetEnemyHitbox(const Enemy& enemy);
 bool IsOverlapping(const Rectf& rect1, const Rectf& rect2);
 void UpdateCombat();
+
+void UpdateEnemy(float elapsedSec);
+void UpdateEnemyVerticalMovement(Enemy& enemy, float elapsedSec);
+void ResolveEnemyVerticalCollision(Enemy& enemy);
 
 #pragma endregion
