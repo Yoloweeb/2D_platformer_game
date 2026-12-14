@@ -1,6 +1,6 @@
 # Albert's Wild Adventure
 
-A 2D platformer roguelike developed in C++ as part of the Programming 1 course at Howest Digital Arts and Entertainment (DAE).
+A 2D action-platformer with roguelite elements developed in C++ as part of the Programming 1 course at Howest Digital Arts and Entertainment (DAE).
 
 Explore different rooms, collect coins, fight hostile mushrooms and survive the adventure to defeat the giant slime boss.
 
