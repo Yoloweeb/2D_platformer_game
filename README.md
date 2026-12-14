@@ -81,6 +81,14 @@ Make sure the required textures and resource folders remain in their original lo
 
 The game includes a complete gameplay loop, from entering the first room to defeating the final boss or dying and restarting the adventure.
 
+** Gameplay Video **
+
+
+
+https://github.com/user-attachments/assets/7d15aa63-1c8d-4421-81db-55dfa3c99778
+
+
+
 ## Developers
 
 **Team DAE12**
