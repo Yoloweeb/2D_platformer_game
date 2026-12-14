@@ -46,7 +46,7 @@ const TileType g_Room1_1[g_GridHeight][g_GridWidth]{
 	{  F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 5
 	{  W, W, W, F, F, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, E, E, E, E, F }, // Row 6
 	{  W, W, F, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, E, F }, // Row 7
-	{  W, F, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, E, F }, // Row 8
+	{  W, F, E, E, E, E, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, E, F }, // Row 8
 	{  F, E, E, E, E, E, F, F, F, F, F, F, F, E, E, E, E, F, F, F, F, F, F, F, E, E, E, E, E, E, E, F }, // Row 9
 	{  F, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, F, W, F, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 10
 	{  F, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 11
@@ -64,15 +64,15 @@ const TileType g_Room1_2[g_GridHeight][g_GridWidth]{
 	{  I, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 1
 	{  I, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 2
 	{  I, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 3
-	{  I, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 4
+	{  I, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F }, // Row 4
 	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, F, F, F, F, F, W }, // Row 5
-	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W }, // Row 6
-	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W }, // Row 7
-	{  W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, E, F, W, W, W }, // Row 8 - small ledge for backtracking
-	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W }, // Row 9
-	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W }, // Row 10
-	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, F, W, W, W }, // Row 11
-	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W }, // Row 12
+	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 6
+	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 7
+	{  W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, F, F, W, W, W }, // Row 8 - small ledge for backtracking
+	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 9
+	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 10
+	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 11
+	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 12
 	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, W, W, W, W }, // Row 13
 	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W }, // Row 14
 	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W }, // Row 15
@@ -109,18 +109,18 @@ const TileType g_Room2_2[g_GridHeight][g_GridWidth]{
 	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 2
 	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W }, // Row 3
 	{  F, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F, W }, // Row 4
-	{  F, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W }, // Row 5
-	{  F, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 6
-	{  F, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, E, E, E, F }, // Row 7
-	{  F, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, E, E, E, E, F }, // Row 8
-	{  X, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 9
-	{  X, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 10
-	{  X, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F }, // Row 11
+	{  F, E, E, E, E, F, F, E, E, E, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F, W }, // Row 5
+	{  F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 6
+	{  F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, E, E, E, F }, // Row 7
+	{  F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, E, E, E, E, F }, // Row 8
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 9
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 10
+	{  X, E, E, E, E, F, F, F, F, F, F, E, E, E, E, E, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F }, // Row 11
 	{  X, E, E, E, E, F, F, F, F, F, F, E, E, E, E, E, E, F, F, F, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 12
-	{  X, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 13
-	{  X, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 14
-	{  X, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 15
-	{  X, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 16
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 13
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 14
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 15
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 16
 	{  F, F, F, F, F, W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F }  // Row 17
 };
 
@@ -130,15 +130,15 @@ const TileType g_BossRoom[g_GridHeight][g_GridWidth]{
 	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, F, E, E, E, F, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 1
 	{  W, W, W, W, W, W, W, W, W, F, W, W, W, F, E, E, E, E, F, F, W, W, F, F, W, W, W, W, W, W, W, W }, // Row 2
 	{  W, W, W, W, W, W, W, W, F, E, F, W, F, E, E, E, E, E, E, E, F, F, E, E, F, F, F, W, W, W, W, W }, // Row 3
-	{  W, W, W, W, W, W, W, F, E, E, E, F, F, E, E, E, E, E, E, E, F, E, E, E, E, E, E, F, W, W, W, W }, // Row 4
-	{  W, W, W, W, W, W, F, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W }, // Row 5
-	{  W, W, W, W, W, F, E, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W }, // Row 6
+	{  W, W, W, W, W, W, W, F, E, E, F, F, F, E, E, E, E, E, E, E, F, E, E, E, E, E, E, F, W, W, W, W }, // Row 4
+	{  W, W, W, W, W, W, F, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W }, // Row 5
+	{  W, W, W, W, W, F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W }, // Row 6
 	{  W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W }, // Row 7
 	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 8
 	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 9
-	{  W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 10
+	{  W, W, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 10
 	{  W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 11
-	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 12
+	{  W, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 12
 	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 13
 	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 14
 	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 15
