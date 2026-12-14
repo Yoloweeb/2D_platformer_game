@@ -185,6 +185,12 @@ const int g_MaxEnemiesPerRoom{ 3 };
 Enemy g_RoomEnemies[g_RoomCount][g_MaxEnemiesPerRoom]{};
 int g_EnemyCount[g_RoomCount]{};
 
+// Boss properties
+const float g_BossSize{ 168.f };
+const float g_BossMaxHealth{ 500.f };
+const float g_BossMoveSpeed{ 80.f };
+const float g_BossAttackDamage{ 30.f };
+
 #pragma endregion
 
 #pragma region gameFunctions
@@ -272,7 +278,7 @@ Rectf GetPlayerAttackHitbox();
 void DrawAttackHitbox();
 
 // enemy
-void InitializeEnemy(Enemy& enemy, Point2f position);
+void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position);
 void InitializeRoomEnemies();
 void DrawEnemy(const Enemy& enemy);
 void DrawEnemies();
