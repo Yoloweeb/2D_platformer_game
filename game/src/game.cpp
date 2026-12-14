@@ -168,17 +168,36 @@ void Draw()
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
 	DrawTitleScreen(g_TitleScreenTextTexture, Point2f{ g_WindowWidth / 2.f, g_WindowHeight / 2.f });
+	DrawEnemies();
 	DrawAction(g_characterState, g_charPos, 7);
 	DrawCoinScore(g_CoinScore);
+	DrawAttackHitbox();
+	DrawHealthBar();
 }
 
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
+	if (IsPlayerDead())
+	{
+		return;
+	}
+
+	UpdateDamageTimer(elapsedSec);
+
 	const float moveDirection{ GetMoveDirection() };
 	AnimateTitleScreen(elapsedSec);	
 	UpdatePlayerMovement(elapsedSec, moveDirection);
+	UpdateEnemies(elapsedSec);
+
+	if (IsPlayerDead())
+	{
+		return;
+	}
+
 	CheckCoinPickup();
+	UpdateCombat();
+	UpdatePlayerAttack(elapsedSec);
 	UpdateRoomTransition();
 	UpdatePlayerAnimation(elapsedSec, GetMoveDirection());
 	UpdateFrame(g_Coin, elapsedSec);
@@ -262,6 +281,14 @@ void OnMouseMotionEvent(const SDL_MouseMotionEvent& e)
 // Called once when a mouse button is pressed.
 void OnMouseDownEvent(const SDL_MouseButtonEvent& e)
 {
+	switch (e.type)
+	{
+	case SDL_MOUSEBUTTONDOWN:
+		PlayerAttack();
+		break;
+	default:
+		break;
+	}
 }
 
 // Called once when a mouse button is released.
@@ -326,8 +353,12 @@ void StartNewRun()
 	g_MoveLeft = false;
 	g_MoveRight = false;
 	g_ClimbHeld = false;
+	ResetPlayerAttack();
+	InitializeRoomEnemies();
+	ResetPlayerHealth();
 	LoadCurrentRoom(false);
 	std::cout << "A/D or arrows: move | Space/Up: jump | W by a wall: climb in Rooms 1 and 2 | R: restart\n";
+	
 }
 
 // Copy a fixed room template into the already allocated dynamic tilemap.
@@ -373,6 +404,7 @@ void LoadCurrentRoom(bool spawnAtExit)
 	}
 
 	SpawnPlayerInRoom(spawnAtExit);
+	ResetPlayerAttack();
 }
 
 void SpawnPlayerInRoom(bool spawnAtExit)
@@ -1337,7 +1369,708 @@ void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int sca
 	}
 }
 
-//please work
+void ResetPlayerHealth()
+{
+	g_currentHealth = g_MaxHealth;
+	g_DamageTimer = 0.f;
+}
 
+void DrawHealthBar()
+{
+	const float x{ 16.f };
+	const float y{ 16.f };
+	const float barWidth{ 200.f };
+	const float barHeight{ 20.f };
 
+	const float healthRatio{ g_currentHealth / g_MaxHealth };
+
+	utils::SetColor(0.76f, 0.68f, 0.55f);
+	utils::FillRect(x - 2.f, y - 2.f, barWidth + 4.f, barHeight + 4.f);
+
+	utils::SetColor(0.22f, 0.11f, 0.11f);
+	utils::FillRect(x, y, barWidth, barHeight);
+
+	utils::SetColor(0.75f, 0.22f, 0.22f);
+	utils::FillRect(x, y, barWidth * healthRatio, barHeight);
+}
+
+void DamagePlayer(float damage)
+{
+	if (damage <= 0.f || g_currentHealth <= 0.f || g_DamageTimer > 0.f)
+	{
+		return;
+	}
+
+	g_currentHealth -= damage;
+	g_DamageTimer = g_DamageCooldown;
+
+	if (g_currentHealth < 0.f)
+	{
+		g_currentHealth = 0.f;
+		std::cout << "Game Over! Press R to restart.\n";
+	}
+}
+
+void UpdateDamageTimer(float elapsedSec)
+{
+	if (g_DamageTimer > 0.f)
+	{
+		g_DamageTimer -= elapsedSec;
+
+		if (g_DamageTimer < 0.f)
+		{
+			g_DamageTimer = 0.f;
+		}
+	}
+}
+
+bool IsPlayerDead() {
+	return g_currentHealth <= 0.f;
+}
+
+void PlayerAttack() {
+	if (IsPlayerDead() || g_IsAttacking ||
+		g_AttackCooldownTimer > 0.f)
+	{
+		return;
+	}
+	g_HasAttackHit = false;
+
+	g_IsAttacking = true;
+	g_AttackTimer = g_PlayerAttackDuration;
+	g_AttackCooldownTimer = g_PlayerAttackCooldown;
+
+	std::cout << "Player attacked!\n";
+}
+
+void UpdatePlayerAttack(float elapsedSec) {
+	if (g_IsAttacking)
+	{
+		g_AttackTimer -= elapsedSec;
+
+		if (g_AttackTimer <= 0.f)
+		{
+			g_AttackTimer = 0.f;
+			g_IsAttacking = false;
+		}
+	}
+
+	if (g_AttackCooldownTimer > 0.f)
+	{
+		g_AttackCooldownTimer -= elapsedSec;
+
+		if (g_AttackCooldownTimer < 0.f)
+		{
+			g_AttackCooldownTimer = 0.f;
+		}
+	}
+}
+
+Rectf GetPlayerAttackHitbox() {
+	Rectf hitbox
+	{
+		g_charPos.x,
+		g_charPos.y,
+		g_PlayerAttackRange,
+		g_PlayerDrawSize
+	};
+
+	if (g_FacingRight)
+	{
+		hitbox.left = g_charPos.x + g_PlayerDrawSize;
+	}
+
+	else
+	{
+		hitbox.left = g_charPos.x - g_PlayerAttackRange;
+	}
+
+	return hitbox;
+}
+
+void DrawAttackHitbox() {
+	if (!g_IsAttacking || IsPlayerDead())
+	{
+		return;
+	}
+
+	const Rectf hitbox{ GetPlayerAttackHitbox() };
+
+	utils::SetColor(1.f, 0.f, 0.f, 0.4f);
+	utils::FillRect(hitbox.left, hitbox.top,
+		hitbox.width, hitbox.height);
+}
+
+void InitializeEnemy(Enemy& enemy, Point2f position)
+{
+	enemy.position = position;
+
+	enemy.maxHealth = g_EnemyMaxHealth;
+	enemy.currentHealth = enemy.maxHealth;
+	enemy.isAlive = true;
+
+	enemy.velocityY = 0.f;
+	enemy.isGrounded = false;
+	enemy.facingRight = true;
+
+	enemy.state = EnemyState::patrol;
+
+	enemy.isAttacking = false;
+	enemy.hasAttackHit = false;
+	enemy.attackTimer = 0.f;
+	enemy.attackCooldownTimer = 0.f;
+}
+
+void InitializeRoomEnemies()
+{
+	for (int stage{ 0 }; stage < g_RoomCount; ++stage)
+	{
+		g_EnemyCount[stage] = 0;
+
+		for (int idx{ 0 }; idx < g_MaxEnemiesPerRoom; ++idx)
+		{
+			g_RoomEnemies[stage][idx] = Enemy{};
+		}
+
+		switch (g_RoomRoute[stage])
+		{
+		case RoomId::start:
+			break;
+
+		case RoomId::room1_1:
+
+			g_EnemyCount[stage] = 2;
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][0],
+				Point2f{ 160.f, 144.f });
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][1],
+				Point2f{ 720.f, 624.f });
+
+			break;
+
+		case RoomId::room1_2:
+
+			g_EnemyCount[stage] = 2;
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][0],
+				Point2f{ 400.f, 144.f });
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][1],
+				Point2f{ 360.f, 384.f });
+
+			break;
+
+		case RoomId::room2_1:
+
+			g_EnemyCount[stage] = 2;
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][0],
+				Point2f{ 200.f, 624.f });
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][1],
+				Point2f{ 640.f, 624.f });
+
+			break;
+
+		case RoomId::room2_2:
+
+			g_EnemyCount[stage] = 2;
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][0],
+				Point2f{ 520.f, 624.f });
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][1],
+				Point2f{ 920.f, 624.f });
+
+			break;
+
+		case RoomId::boss:
+			// Giant slime will be initialized separately.
+			break;
+		}
+	}
+}
+
+void DrawEnemy(const Enemy& enemy)
+{
+	if (!enemy.isAlive)
+	{
+		return;
+	}
+
+	switch (enemy.state)
+	{
+	case EnemyState::patrol:
+		utils::SetColor(0.6f, 0.2f, 0.7f);
+		break;
+
+	case EnemyState::chase:
+		utils::SetColor(1.f, 0.6f, 0.f);
+		break;
+
+	case EnemyState::attack:
+		utils::SetColor(1.f, 0.f, 0.f);
+		break;
+	}
+
+	if (enemy.isAttacking)
+	{
+		utils::SetColor(1.f, 1.f, 0.f);
+	}
+
+	utils::FillRect(
+		enemy.position.x,
+		enemy.position.y,
+		g_EnemySize,
+		g_EnemySize);
+}
+
+void DrawEnemies()
+{
+	for (int idx{ 0 }; idx < g_EnemyCount[g_CurrentStage]; ++idx)
+	{
+		DrawEnemy(g_RoomEnemies[g_CurrentStage][idx]);
+	}
+}
+
+void DamageEnemy(Enemy& enemy, float damage)
+{
+	if (!enemy.isAlive || damage <= 0.f)
+	{
+		return;
+	}
+
+	enemy.currentHealth -= damage;
+
+	if (enemy.currentHealth <= 0.f)
+	{
+		enemy.currentHealth = 0.f;
+		enemy.isAlive = false;
+	}
+}
+
+Rectf GetEnemyHitbox(const Enemy& enemy)
+{
+	Rectf hitbox
+	{
+		enemy.position.x,
+		enemy.position.y,
+		g_EnemySize,
+		g_EnemySize
+	};
+
+	return hitbox;
+}
+
+bool IsOverlapping(const Rectf& rect1, const Rectf& rect2)
+{
+	return rect1.left < rect2.left + rect2.width &&
+		rect1.left + rect1.width > rect2.left &&
+		rect1.top < rect2.top + rect2.height &&
+		rect1.top + rect1.height > rect2.top;
+}
+
+void UpdateCombat()
+{
+	if (!g_IsAttacking ||
+		g_HasAttackHit ||
+		IsPlayerDead())
+	{
+		return;
+	}
+
+	const Rectf attackHitbox{ GetPlayerAttackHitbox() };
+
+	for (int idx{ 0 }; idx < g_EnemyCount[g_CurrentStage]; ++idx)
+	{
+		Enemy& enemy{ g_RoomEnemies[g_CurrentStage][idx] };
+
+		if (!enemy.isAlive)
+		{
+			continue;
+		}
+
+		const Rectf enemyHitbox{ GetEnemyHitbox(enemy) };
+
+		if (IsOverlapping(attackHitbox, enemyHitbox))
+		{
+			DamageEnemy(enemy, g_PlayerAttackDamage);
+
+			g_HasAttackHit = true;
+
+			std::cout << "Enemy HP: "
+				<< enemy.currentHealth << '\n';
+
+			return;
+		}
+	}
+}
+
+void UpdateEnemyVerticalMovement(Enemy& enemy, float elapsedSec)
+{
+	enemy.velocityY += g_EnemyGravity * elapsedSec;
+	enemy.position.y += enemy.velocityY * elapsedSec;
+
+	ResolveEnemyVerticalCollision(enemy);
+}
+
+void UpdateEnemy(Enemy& enemy, float elapsedSec)
+{
+	if (!enemy.isAlive || IsPlayerDead())
+	{
+		return;
+	}
+
+	UpdateEnemyState(enemy);
+	UpdateEnemyAttack(enemy, elapsedSec);
+
+	float remainingTime{ elapsedSec };
+	const float maxPhysicsStep{ 1.f / 60.f };
+
+	while (remainingTime > 0.f)
+	{
+		float stepTime{ remainingTime };
+
+		if (stepTime > maxPhysicsStep)
+		{
+			stepTime = maxPhysicsStep;
+		}
+
+		UpdateEnemyHorizontalMovement(enemy, stepTime);
+		UpdateEnemyVerticalMovement(enemy, stepTime);
+
+		remainingTime -= stepTime;
+	}
+}
+
+void UpdateEnemies(float elapsedSec)
+{
+	for (int idx{ 0 }; idx < g_EnemyCount[g_CurrentStage]; ++idx)
+	{
+		UpdateEnemy(
+			g_RoomEnemies[g_CurrentStage][idx],
+			elapsedSec);
+	}
+}
+
+void ResolveEnemyVerticalCollision(Enemy& enemy) {
+	enemy.isGrounded = false;
+
+	const int firstCol{ static_cast<int>(enemy.position.x / tileSize) };
+	const int lastCol{ static_cast<int>((enemy.position.x + g_EnemySize - 0.001f) / tileSize) };
+
+	if (enemy.velocityY > 0.f)
+	{
+		const int row{ static_cast<int>((enemy.position.y + g_EnemySize - 0.001f) / tileSize) };
+		for (int col{ firstCol }; col <= lastCol; ++col)
+		{
+			if (IsSolidTile(row, col))
+			{
+				enemy.position.y = row * tileSize - g_EnemySize;
+				enemy.velocityY = 0.f;
+				enemy.isGrounded = true;
+			}
+		}
+	}
+	else if (enemy.velocityY < 0.f)
+	{
+		const int row{ static_cast<int>(enemy.position.y / tileSize) };
+		for (int col{ firstCol }; col <= lastCol; ++col)
+		{
+			if (IsSolidTile(row, col))
+			{
+				enemy.position.y = (row + 1) * tileSize;
+				enemy.velocityY = 0.f;
+			}
+		}
+	}
+}
+
+void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec)
+{
+	if (enemy.isAttacking)
+	{
+		return;
+	}
+
+	if (!enemy.isGrounded)
+	{
+		return;
+	}
+
+	if (enemy.state == EnemyState::chase ||
+		enemy.state == EnemyState::attack)
+	{
+		FacePlayer(enemy);
+	}
+
+	if (enemy.state == EnemyState::attack)
+	{
+		return;
+	}
+
+	if (!HasGroundAhead(enemy))
+	{
+		if (enemy.state == EnemyState::patrol)
+		{
+			enemy.facingRight = !enemy.facingRight;
+		}
+
+		return;
+	}
+
+	if (enemy.facingRight)
+	{
+		enemy.position.x += g_EnemyMoveSpeed * elapsedSec;
+	}
+	else
+	{
+		enemy.position.x -= g_EnemyMoveSpeed * elapsedSec;
+	}
+
+	ResolveEnemyHorizontalCollision(enemy);
+}
+
+void ResolveEnemyHorizontalCollision(Enemy& enemy)
+{
+	const int firstRow
+	{
+		static_cast<int>(enemy.position.y / tileSize)
+	};
+
+	const int lastRow
+	{
+		static_cast<int>((enemy.position.y + g_EnemySize - 0.001f) / tileSize)
+	};
+
+	if (enemy.facingRight)
+	{
+		const int col
+		{
+			static_cast<int>((enemy.position.x + g_EnemySize - 0.001f) / tileSize)
+		};
+
+		for (int row{ firstRow }; row <= lastRow; ++row)
+		{
+			if (IsSolidTile(row, col))
+			{
+				enemy.position.x = col * tileSize - g_EnemySize;
+				if (enemy.state == EnemyState::patrol)
+				{
+					enemy.facingRight = false;
+				}
+				return;
+			}
+		}
+	}
+	else
+	{
+		const int col
+		{
+			static_cast<int>(enemy.position.x / tileSize)
+		};
+
+		for (int row{ firstRow }; row <= lastRow; ++row)
+		{
+			if (IsSolidTile(row, col))
+			{
+				enemy.position.x = (col + 1) * tileSize;
+				if (enemy.state == EnemyState::patrol)
+				{
+					enemy.facingRight = true;
+				}
+				return;
+			}
+		}
+	}
+}
+
+bool HasGroundAhead(const Enemy& enemy)
+{
+	float checkX{ enemy.position.x };
+
+	if (enemy.facingRight)
+	{
+		checkX += g_EnemySize + 2.f;
+	}
+	else
+	{
+		checkX -= 2.f;
+	}
+
+	const float checkY
+	{
+		enemy.position.y + g_EnemySize + 2.f
+	};
+
+	if (checkX < 0.f || checkX >= g_WindowWidth)
+	{
+		return false;
+	}
+
+	const int row
+	{
+		static_cast<int>(checkY / tileSize)
+	};
+
+	const int col
+	{
+		static_cast<int>(checkX / tileSize)
+	};
+
+	return IsSolidTile(row, col);
+}
+
+void UpdateEnemyState(Enemy& enemy) {
+
+	if (enemy.isAttacking)
+	{
+		return;
+	}
+
+	float distanceX{ g_charPos.x - enemy.position.x };
+	float distanceY{ g_charPos.y - enemy.position.y };
+
+	if (distanceX < 0.f)
+	{
+		distanceX = -distanceX;
+	}
+
+	if (distanceY < 0.f)
+	{
+		distanceY = -distanceY;
+	}
+
+	if (distanceY > g_EnemyVerticalRange)
+	{
+		enemy.state = EnemyState::patrol;
+	}
+	else if (distanceX <= g_EnemyAttackRange)
+	{
+		enemy.state = EnemyState::attack;
+	}
+	else if (distanceX <= g_EnemyDetectionRange)
+	{
+		enemy.state = EnemyState::chase;
+	}
+	else
+	{
+		enemy.state = EnemyState::patrol;
+	}
+}
+
+void FacePlayer(Enemy& enemy)
+{
+	if (g_charPos.x > enemy.position.x)
+	{
+		enemy.facingRight = true;
+	}
+	else if (g_charPos.x < enemy.position.x)
+	{
+		enemy.facingRight = false;
+	}
+}
+
+Rectf GetPlayerHitbox()
+{
+	return Rectf
+	{
+		g_charPos.x,
+		g_charPos.y,
+		g_PlayerDrawSize,
+		g_PlayerDrawSize
+	};
+}
+
+Rectf GetEnemyAttackHitbox(const Enemy& enemy)
+{
+	Rectf hitbox
+	{
+		enemy.position.x,
+		enemy.position.y,
+		g_EnemyAttackRange,
+		g_EnemySize
+	};
+
+	if (enemy.facingRight)
+	{
+		hitbox.left = enemy.position.x + g_EnemySize / 2.f;
+	}
+	else
+	{
+		hitbox.left = enemy.position.x + g_EnemySize / 2.f
+			- g_EnemyAttackRange;
+	}
+
+	return hitbox;
+}
+
+void EnemyAttack(Enemy& enemy)
+{
+	if (!enemy.isAlive || enemy.isAttacking ||
+		enemy.attackCooldownTimer > 0.f ||
+		!enemy.isGrounded || IsPlayerDead())
+	{
+		return;
+	}
+
+	FacePlayer(enemy);
+
+	enemy.isAttacking = true;
+	enemy.attackTimer = g_EnemyAttackWindup;
+	enemy.attackCooldownTimer = g_EnemyAttackCooldown;
+}
+
+void UpdateEnemyAttack(Enemy& enemy, float elapsedSec) {
+	if (enemy.attackCooldownTimer > 0.f)
+	{
+		enemy.attackCooldownTimer -= elapsedSec;
+
+		if (enemy.attackCooldownTimer < 0.f)
+		{
+			enemy.attackCooldownTimer = 0.f;
+		}
+	}
+
+	if (enemy.isAttacking)
+	{
+		enemy.attackTimer -= elapsedSec;
+
+		if (enemy.attackTimer <= 0.f)
+		{
+			enemy.attackTimer = 0.f;
+			enemy.isAttacking = false;
+
+			if (IsOverlapping(GetEnemyAttackHitbox(enemy),
+				GetPlayerHitbox()))
+			{
+				DamagePlayer(g_EnemyAttackDamage);
+			}
+		}
+
+		return;
+	}
+
+	if (enemy.state == EnemyState::attack)
+	{
+		EnemyAttack(enemy);
+	}
+}
+
+void ResetPlayerAttack()
+{
+	g_IsAttacking = false;
+	g_AttackTimer = 0.f;
+	g_AttackCooldownTimer = 0.f;
+	g_HasAttackHit = false;
+}
 #pragma endregion
