@@ -635,17 +635,19 @@ void FreeTextures()
 		utils::DeleteTexture(g_arrGrassTileTextures[idx]);
 		utils::DeleteTexture(g_arrDirtTileTextures[idx]);
 	}
-	// albert textures
+
+	// Player textures
 	FreeSpriteTextures(g_CharacterIdle);
 	FreeSpriteTextures(g_CharacterRun);
 	FreeSpriteTextures(g_CharacterJump);
 	FreeSpriteTextures(g_CharacterClimb);
 
-	// enemy textures 
+	// Mushroom textures
 	FreeSpriteTextures(g_ShroomAttack);
-	FreeSpriteTextures(g_CharacterIdle);
+	FreeSpriteTextures(g_ShroomIdle);
 	FreeSpriteTextures(g_ShroomRun);
 
+	// Terrain details
 	utils::DeleteTexture(g_ladderTexture);
 	utils::DeleteTexture(g_Coin.texture);
 	
@@ -1728,6 +1730,8 @@ void UpdateEnemy(Enemy& enemy, float elapsedSec)
 	}
 
 	enemy.isMoving = enemy.position.x != previousX;
+
+	UpdateEnemyAnimation(enemy, elapsedSec);
 }
 
 void UpdateEnemies(float elapsedSec)
