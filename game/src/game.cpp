@@ -618,6 +618,10 @@ void LoadTextures()
 		"./enemy_sprites/shroom_Attack.png", 
 		"./enemy_sprites/shroom_AttackL.png");
 
+	LoadSpriteTextures(g_Slime,
+		"./enemy_sprites/slime_sprite.png",
+		"./enemy_sprites/slime_sprite.png");
+
 	LoadTextTexture();
 
 	// terain detail textures
@@ -690,6 +694,9 @@ void FreeTextures()
 	FreeSpriteTextures(g_ShroomAttack);
 	FreeSpriteTextures(g_ShroomIdle);
 	FreeSpriteTextures(g_ShroomRun);
+
+	// Boss texture
+	utils::DeleteTexture(g_Slime.texture);
 
 	// Terrain details
 	utils::DeleteTexture(g_ladderTexture);
@@ -1622,7 +1629,16 @@ void InitializeRoomEnemies()
 			break;
 
 		case RoomId::boss:
-			// Giant slime will be initialized later.
+			g_EnemyCount[stage] = 1;
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][0],
+				EnemyType::slime,
+				Point2f{
+					520.f,
+					17.f * tileSize - g_BossSize
+				});
+
 			break;
 		}
 	}
@@ -1661,7 +1677,17 @@ void DrawEnemies()
 {
 	for (int idx{ 0 }; idx < g_EnemyCount[g_CurrentStage]; ++idx)
 	{
-		DrawEnemy(g_RoomEnemies[g_CurrentStage][idx]);
+		const Enemy& enemy
+		{
+			g_RoomEnemies[g_CurrentStage][idx]
+		};
+
+		DrawEnemy(enemy);
+
+		if (enemy.type == EnemyType::mushroom)
+		{
+			DrawEnemyHealthBar(enemy);
+		}
 	}
 }
 
@@ -2265,5 +2291,61 @@ void DrawEnemySprite(const Enemy& enemy, const Sprite& sprite)
 	{
 		utils::DrawTexture(sprite.leftTexture, dstRect, srcRect);
 	}
+}
+
+void DrawEnemyHealthBar(const Enemy& enemy)
+{
+	if (!enemy.isAlive ||
+		enemy.currentHealth >= enemy.maxHealth ||
+		enemy.maxHealth <= 0.f)
+	{
+		return;
+	}
+
+	const float barWidth{ enemy.size };
+	const float barHeight{ 6.f };
+
+	float visualSize{ enemy.size };
+
+	if (enemy.type == EnemyType::mushroom)
+	{
+		visualSize *= g_MushroomVisualScale;
+	}
+
+	const float barX{ enemy.position.x };
+
+	const float barY
+	{
+		enemy.position.y - (visualSize - enemy.size) - 12.f
+	};
+
+	const float healthRatio
+	{
+		enemy.currentHealth / enemy.maxHealth
+	};
+
+	// Border
+	utils::SetColor(0.1f, 0.1f, 0.1f);
+	utils::FillRect(
+		barX - 1.f,
+		barY - 1.f,
+		barWidth + 2.f,
+		barHeight + 2.f);
+
+	// Background
+	utils::SetColor(0.3f, 0.1f, 0.1f);
+	utils::FillRect(
+		barX,
+		barY,
+		barWidth,
+		barHeight);
+
+	// Remaining health
+	utils::SetColor(0.85f, 0.15f, 0.15f);
+	utils::FillRect(
+		barX,
+		barY,
+		barWidth * healthRatio,
+		barHeight);
 }
 #pragma endregion
