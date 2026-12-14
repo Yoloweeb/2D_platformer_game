@@ -124,6 +124,7 @@ const int nrTiles{ 9 };
 utils::Texture g_arrGrassTileTextures[nrTiles]{};
 utils::Texture g_arrDirtTileTextures[nrTiles]{};
 utils::Texture g_ladderTexture{};
+utils::Texture g_TitleScreenTextTexture{};
 CharState g_characterState{};
 Sprite g_CharacterIdle{};
 Sprite g_CharacterRun{};
@@ -203,6 +204,8 @@ const float g_BossSize{ 168.f };
 const float g_BossMaxHealth{ 500.f };
 const float g_BossMoveSpeed{ 80.f };
 const float g_BossAttackDamage{ 30.f };
+float g_titleAlpha{ 1.f };
+Color4f g_textColor{ 0.9f, 0.8f, 0.4f, g_titleAlpha };
 
 #pragma endregion
 
@@ -223,6 +226,8 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 
 #pragma region myFunctionDeclarations
 
+
+
 // in start() / end()
 void AllocateTileGrid();
 void FreeTileGrid();
@@ -231,6 +236,9 @@ void LoadTextures();
 void LoadSpriteTextures(Sprite& sprite, const std::string& rightFilePath, const std::string& leftFilePath);
 void FreeTextures();
 void FreeSpriteTextures(Sprite& sprite);
+void LoadTextTexture();
+void DrawTitleScreen(utils::Texture texture, Point2f position);
+void AnimateTitleScreen(float elapsedSec);
 
 
 // procedural room generation
