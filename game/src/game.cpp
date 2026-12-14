@@ -174,6 +174,7 @@ void Draw()
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
+	UpdateEnemy(elapsedSec);
 	if (IsPlayerDead())
 	{
 		return;
@@ -184,7 +185,6 @@ void Update(float elapsedSec)
 	const float moveDirection{ GetMoveDirection() };
 
 	UpdatePlayerMovement(elapsedSec, moveDirection);
-	UpdateEnemy(elapsedSec);
 	UpdateCombat();
 	UpdatePlayerAttack(elapsedSec);
 
@@ -1272,6 +1272,11 @@ void DrawEnemy()
 		break;
 	}
 
+	if (g_TestEnemy.isAttacking)
+	{
+		utils::SetColor(1.f, 1.f, 0.f);
+	}
+
 	utils::FillRect(g_TestEnemy.position.x,
 		g_TestEnemy.position.y,
 		g_EnemySize,
@@ -1351,6 +1356,7 @@ void UpdateEnemy(float elapsedSec)
 	}
 
 	UpdateEnemyState(g_TestEnemy);
+	UpdateEnemyAttack(g_TestEnemy, elapsedSec);
 
 	float remainingTime{ elapsedSec };
 	const float maxPhysicsStep{ 1.f / 60.f };
