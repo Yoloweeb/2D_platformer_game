@@ -71,6 +71,8 @@ struct Enemy
 	float velocityY;
 	bool isGrounded;
 	bool facingRight;
+
+	EnemyState state;
 };
 
 
@@ -138,6 +140,10 @@ const float g_EnemyGravity{ 1800.f };
 const float g_EnemyMoveSpeed{ 100.f };
 
 Enemy g_TestEnemy{};
+
+const float g_EnemyDetectionRange{ 250.f };
+const float g_EnemyAttackRange{ 60.f };
+const float g_EnemyVerticalRange{ 40.f };
 
 #pragma endregion
 
@@ -234,5 +240,7 @@ void ResolveEnemyVerticalCollision(Enemy& enemy);
 void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec);
 void ResolveEnemyHorizontalCollision(Enemy& enemy);
 bool HasGroundAhead(const Enemy& enemy);
+
+void UpdateEnemyState(Enemy& enemy);
 
 #pragma endregion

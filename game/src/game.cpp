@@ -1243,6 +1243,7 @@ void InitializeEnemy()
 	g_TestEnemy.velocityY = 0.f;
 	g_TestEnemy.isGrounded = false;
 	g_TestEnemy.facingRight = true;
+	g_TestEnemy.state = EnemyState::patrol;
 }
 
 void DrawEnemy()
@@ -1491,5 +1492,37 @@ bool HasGroundAhead(const Enemy& enemy)
 	};
 
 	return IsSolidTile(row, col);
+}
+
+void UpdateEnemyState(Enemy& enemy) {
+	float distanceX{ g_charPos.x - enemy.position.x };
+	float distanceY{ g_charPos.y - enemy.position.y };
+
+	if (distanceX < 0.f)
+	{
+		distanceX = -distanceX;
+	}
+
+	if (distanceY < 0.f)
+	{
+		distanceY = -distanceY;
+	}
+
+	if (distanceY > g_EnemyVerticalRange)
+	{
+		enemy.state = EnemyState::patrol;
+	}
+	else if (distanceX <= g_EnemyAttackRange)
+	{
+		enemy.state = EnemyState::attack;
+	}
+	else if (distanceX <= g_EnemyDetectionRange)
+	{
+		enemy.state = EnemyState::chase;
+	}
+	else
+	{
+		enemy.state = EnemyState::patrol;
+	}
 }
 #pragma endregion
