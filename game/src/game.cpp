@@ -232,6 +232,9 @@ void OnKeyDownEvent(SDL_Keycode key)
 	case SDLK_h:
 		DamagePlayer(20.f);
 		break;
+	case SDLK_k:
+		DamageEnemy(g_TestEnemy, g_PlayerAttackDamage);
+		break;
 	default:
 		break;
 	}
@@ -1246,5 +1249,21 @@ void DrawEnemy()
 		g_TestEnemy.position.y,
 		g_EnemySize,
 		g_EnemySize);
+}
+
+void DamageEnemy(Enemy& enemy, float damage)
+{
+	if (!enemy.isAlive || damage <= 0.f)
+	{
+		return;
+	}
+
+	enemy.currentHealth -= damage;
+
+	if (enemy.currentHealth <= 0.f)
+	{
+		enemy.currentHealth = 0.f;
+		enemy.isAlive = false;
+	}
 }
 #pragma endregion
