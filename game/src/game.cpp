@@ -148,40 +148,31 @@ const TileType g_BossRoom[g_GridHeight][g_GridWidth]{
 
 #pragma endregion roomTemplates
 
+using namespace utils;
+
 #pragma region gameFunctions
 
 // Load textures and initialize other resources here.
 void Start()
 {
-	AllocateTileGrid();
-	InitalizeSprites();
-	LoadTextures();
-	StartNewRun();
+	AllocateGrid();
 }
 
 // Draw your game objects here.
 void Draw()
 {
-	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
-	DrawTileMap();
-	DrawAction(g_characterState, g_charPos, 7);
+	ClearBackground(); // Clear the background with a default color
 }
 
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
-	const float moveDirection{ GetMoveDirection() };
-
-	UpdatePlayerMovement(elapsedSec, moveDirection);
-	UpdateRoomTransition();
-	UpdatePlayerAnimation(elapsedSec, GetMoveDirection());
 }
 
 // Delete textures and free other resources here.
 void End()
 {
-	FreeTileGrid();
-	FreeTextures();
+	FreeGrid();
 }
 
 #pragma endregion gameFunctions
@@ -191,65 +182,16 @@ void End()
 // Called once when a key is pressed.
 void OnKeyDownEvent(SDL_Keycode key)
 {
-	switch (key)
-	{
-	case SDLK_a:
-	case SDLK_LEFT:
-		g_MoveLeft = true;
-		break;
-	case SDLK_d:
-	case SDLK_RIGHT:
-		g_MoveRight = true;
-		break;
-	case SDLK_w:
-		g_ClimbHeld = true;
-		g_JumpRequested = true;
-		break;
-	case SDLK_r:
-		// SDL sends repeated key-down events while a key is held.
-		if (!g_RestartHeld)
-		{
-			g_RestartHeld = true;
-			StartNewRun();
-		}
-		break;
-	case SDLK_SPACE:
-	case SDLK_UP:
-		g_JumpRequested = true;
-		break;
-	default:
-		break;
-	}
 }
 
 // Called once when a key is released.
 void OnKeyUpEvent(SDL_Keycode key)
 {
-	switch (key)
-	{
-	case SDLK_a:
-	case SDLK_LEFT:
-		g_MoveLeft = false;
-		break;
-	case SDLK_d:
-	case SDLK_RIGHT:
-		g_MoveRight = false;
-		break;
-	case SDLK_w:
-		g_ClimbHeld = false;
-		break;
-	case SDLK_r:
-		g_RestartHeld = false;
-		break;
-	default:
-		break;
-	}
 }
 
 // Called whenever the mouse moves.
 void OnMouseMotionEvent(const SDL_MouseMotionEvent& e)
 {
-
 }
 
 // Called once when a mouse button is pressed.
@@ -266,37 +208,21 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e)
 
 #pragma region myFunctionDefinitions
 
-void AllocateTileGrid() {
-	g_pTileMap = new TileType * [g_GridHeight]; // creates an array of row pointers
+void AllocateGrid() {
+	g_pGrid = new TileType * [g_GridHeight]; // creates an array of row pointers
 
 	for (int row{ 0 }; row < g_GridHeight; ++row) { // repeats for all rows
-		g_pTileMap[row] = new TileType[g_GridWidth]; // creates an array of 32 tiles for each row
+		g_pGrid[row] = new TileType[g_GridWidth]; // creates an array of 20 tiles for each row
 	}
 }
 
-void FreeTileGrid() {
+void FreeGrid() {
+	// deletes the rows
 	for (int row{ 0 }; row < g_GridHeight; ++row) {
-		delete[] g_pTileMap[row];
+		delete[] g_pGrid;
+		g_pGrid = nullptr;
 	}
-	delete[] g_pTileMap;
-	g_pTileMap = nullptr;
 }
-
-// Choose both variants independently, once per run, not every frame.
-// The engine already seeds rand() in main.cpp.
-void GenerateRoomRoute()
-{
-	g_RoomRoute[0] = RoomId::start;
-
-	int randomRoom1{ rand() % 2 };
-	if (randomRoom1 == 0)
-	{
-		g_RoomRoute[1] = RoomId::room1_1;
-	}
-	else
-	{
-		g_RoomRoute[1] = RoomId::room1_2;
-	}
 
 	int randomRoom2{ rand() % 2 };
 	if (randomRoom2 == 0)

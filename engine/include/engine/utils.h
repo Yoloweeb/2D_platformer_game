@@ -151,9 +151,6 @@ namespace utils
 #pragma endregion TextureFunctionality
 
 #pragma region CollisionFunctionality
-	int GetRow(int index, int numCols);
-	int GetCol(int index, int numCols);
-
 
 #pragma endregion CollisionFunctionality
 
