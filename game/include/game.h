@@ -4,7 +4,7 @@
 
 #pragma region gameInformation
 
-std::string g_WindowTitle{ "DAE12 Mai Andy, Pavlova Ema - platformer" };
+std::string g_WindowTitle{ "DAE12 Mai Andy, Pavlova Ema - platformer roguelike" };
 float g_WindowWidth{ 1280.f };
 float g_WindowHeight{ 720.f };
 
@@ -13,30 +13,11 @@ float g_WindowHeight{ 720.f };
 #pragma region myEnums
 
 enum class TileType {
-	floor,
-	wall,
-	exit,
-	playerSpawn,
-	empty,
-	spikes
-};
-
-enum class RoomId
-{
-	start,
-	room1_1,
-	room1_2,
-	room2_1,
-	room2_2,
-	boss
-};
-
-enum class CharState {
-
-	idle,
-	run,
-	jump,
-	climb
+	Floor,
+	Wall,
+	Exit,
+	PlayerSpawn,
+	Empty
 };
 
 #pragma endregion
@@ -45,10 +26,9 @@ enum class CharState {
 struct Sprite {
 
 	utils::Texture texture;
-	utils::Texture leftTexture;
 	int cols;
 	int frames;
-	float frameTime{ 0.1f };
+	float frameTime;
 	float accumulatedTime;
 	int currentFrame;
 
@@ -60,39 +40,12 @@ struct Sprite {
 
 #pragma region myVariables
 
-const int g_GridWidth{ 32 };
-const int g_GridHeight{ 18 };
-const float tileSize{ g_WindowWidth / static_cast<float>(g_GridWidth) };
-TileType** g_pTileMap{};
+int g_GridWidth{ 20 };
+int g_GridHeight{ 12 };
 
-// One fixed start, one random room from each pair, and the fixed boss arena.
-const int g_RoomCount{ 4 };
-RoomId g_RoomRoute[g_RoomCount]{};
-int g_CurrentStage{};
-const int nrTiles{ 9 };
-utils::Texture g_arrTileTextures[nrTiles]{};
-CharState g_characterState{};
-Sprite g_CharacterIdle{};
-Sprite g_CharacterRun{};
-Sprite g_CharacterClimb{};
-Sprite g_CharacterJump{};
-
-bool g_MoveLeft{};
-bool g_MoveRight{};
-bool g_JumpRequested{};
-bool g_IsGrounded{};
-bool g_FacingRight{ true };
-bool g_ClimbHeld{};
-bool g_RestartHeld{};
-bool g_IsClimbing{};
-
-Point2f g_charPos{};
-float g_PlayerVelocityY{};
-const float g_PlayerMoveSpeed{ 250.f };
-const float g_PlayerGravity{ 1800.f };
-const float g_PlayerJumpSpeed{ 650.f };
-const float g_PlayerClimbSpeed{ 200.f };
-const float g_PlayerDrawSize{ 56.f };
+TileType** g_pGrid{ nullptr };
+const int nrCharacterTexture{ 5 };
+utils::Texture g_ArrCharacterTexture[nrCharacterTexture]{};
 
 #pragma endregion
 
@@ -113,47 +66,7 @@ void OnMouseUpEvent(const SDL_MouseButtonEvent& e);
 
 #pragma region myFunctionDeclarations
 
-// in start() / end()
-void AllocateTileGrid();
-void FreeTileGrid();
-void InitalizeSprites();
-void LoadTextures();
-void LoadSpriteTextures(Sprite& sprite, const std::string& rightFilePath, const std::string& leftFilePath);
-void FreeTextures();
-void FreeSpriteTextures(Sprite& sprite);
+void AllocateGrid();
+void FreeGrid();
 
-
-// procedural room generation
-void StartNewRun();
-void GenerateRoomRoute();
-void LoadCurrentRoom(bool spawnAtExit);
-void CopyRoomTemplate(const TileType room[g_GridHeight][g_GridWidth]);
-void SpawnPlayerInRoom(bool spawnAtExit);
-bool PlayerTouchesTile(TileType tileType);
-void UpdateRoomTransition();
-
-//drawing grid
-
-void DrawTileMap();
-void DrawTile(TileType tileType, Point2f coord, int row, int col);
-
-// animations
-void DrawAction(CharState state, Point2f position, int scaler);
-void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int scaler);
-void UpdateFrame(Sprite& sprite, float elapsedSec);
-void UpdateSpriteAnimation(Sprite& sprite, float elapsedSec, bool resetAnimation);
-
-// player movement and physics
-float GetMoveDirection();
-void UpdatePlayerMovement(float elapsedSec, float moveDirection);
-void UpdatePlayerHorizontalMovement(float stepTime, float moveDirection);
-void UpdatePlayerVerticalMovement(float stepTime);
-void HandlePlayerJump();
-int GetClimbWallDirection();
-bool UpdatePlayerClimb(float stepTime);
-void UpdatePlayerAnimation(float elapsedSec, float moveDirection);
-
-bool IsSolidTile(int row, int col);
-void ResolveHorizontalCollision(float moveDirection);
-void ResolveVerticalCollision();
 #pragma endregion
