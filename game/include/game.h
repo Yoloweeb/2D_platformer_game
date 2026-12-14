@@ -227,5 +227,6 @@ void UpdateEnemyVerticalMovement(Enemy& enemy, float elapsedSec);
 void ResolveEnemyVerticalCollision(Enemy& enemy);
 void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec);
 void ResolveEnemyHorizontalCollision(Enemy& enemy);
+bool HasGroundAhead(const Enemy& enemy);
 
 #pragma endregion

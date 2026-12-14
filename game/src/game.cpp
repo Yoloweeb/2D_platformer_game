@@ -1386,6 +1386,17 @@ void ResolveEnemyVerticalCollision(Enemy& enemy) {
 
 void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec)
 {
+	if (!enemy.isGrounded)
+	{
+		return;
+	}
+
+	if (!HasGroundAhead(enemy))
+	{
+		enemy.facingRight = !enemy.facingRight;
+		return;
+	}
+
 	if (enemy.facingRight)
 	{
 		enemy.position.x += g_EnemyMoveSpeed * elapsedSec;
@@ -1444,5 +1455,41 @@ void ResolveEnemyHorizontalCollision(Enemy& enemy)
 			}
 		}
 	}
+}
+
+bool HasGroundAhead(const Enemy& enemy)
+{
+	float checkX{ enemy.position.x };
+
+	if (enemy.facingRight)
+	{
+		checkX += g_EnemySize + 2.f;
+	}
+	else
+	{
+		checkX -= 2.f;
+	}
+
+	const float checkY
+	{
+		enemy.position.y + g_EnemySize + 2.f
+	};
+
+	if (checkX < 0.f || checkX >= g_WindowWidth)
+	{
+		return false;
+	}
+
+	const int row
+	{
+		static_cast<int>(checkY / tileSize)
+	};
+
+	const int col
+	{
+		static_cast<int>(checkX / tileSize)
+	};
+
+	return IsSolidTile(row, col);
 }
 #pragma endregion
