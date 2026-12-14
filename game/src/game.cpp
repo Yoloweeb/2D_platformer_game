@@ -799,7 +799,7 @@ void DrawCoinScore(int nrCoins)
 	Point2f coinCoord{ offsetX, offsetY };
 	for (int coins{}; coins < nrCoins; ++coins)
 	{
-		coinCoord.x += coins * tileSize;
+		coinCoord.x += tileSize;
 		Rectf dstRect{
 			
 			coinCoord.x,
