@@ -69,6 +69,13 @@ enum class EnemyType
 	slime
 };
 
+enum class EnemyAnimationState
+{
+	idle,
+	run,
+	attack
+};
+
 struct Enemy
 {
 	Point2f position;
@@ -84,7 +91,6 @@ struct Enemy
 	bool isAttacking;
 	float attackTimer;
 	float attackCooldownTimer;
-
 	bool hasAttackHit;
 
 	EnemyType type;
@@ -92,8 +98,12 @@ struct Enemy
 	float moveSpeed;
 	float attackDamage;
 	bool isMoving;
-};
 
+	// Animation
+	EnemyAnimationState animationState;
+	int currentFrame;
+	float accumulatedTime;
+};
 
 
 #pragma endregion
@@ -170,6 +180,9 @@ const float g_EnemyMaxHealth{ 100.f };
 const float g_EnemyGravity{ 1800.f };
 const float g_EnemyMoveSpeed{ 100.f };
 
+const float g_MushroomVisualScale{ 2.2f };
+const float g_MushroomVisualOffsetY{ 32.f };
+
 // Enemy detection
 const float g_EnemyDetectionRange{ 250.f };
 const float g_EnemyAttackRange{ 60.f };
@@ -186,6 +199,11 @@ const int g_MaxEnemiesPerRoom{ 3 };
 Enemy g_RoomEnemies[g_RoomCount][g_MaxEnemiesPerRoom]{};
 int g_EnemyCount[g_RoomCount]{};
 
+// Boss properties
+const float g_BossSize{ 168.f };
+const float g_BossMaxHealth{ 500.f };
+const float g_BossMoveSpeed{ 80.f };
+const float g_BossAttackDamage{ 30.f };
 float g_titleAlpha{ 1.f };
 Color4f g_textColor{ 0.9f, 0.8f, 0.4f, g_titleAlpha };
 
@@ -281,7 +299,7 @@ Rectf GetPlayerAttackHitbox();
 void DrawAttackHitbox();
 
 // enemy
-void InitializeEnemy(Enemy& enemy, Point2f position);
+void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position);
 void InitializeRoomEnemies();
 void DrawEnemy(const Enemy& enemy);
 void DrawEnemies();
@@ -307,5 +325,10 @@ Rectf GetEnemyAttackHitbox(const Enemy& enemy);
 Rectf GetPlayerHitbox();
 
 void ResetPlayerAttack();
+
+void UpdateEnemyAnimationState(Enemy& enemy);
+void UpdateEnemyAnimation(Enemy& enemy, float elapsedSec);
+void UpdateEnemyFrame(Enemy& enemy, const Sprite& sprite, float elapsedSec);
+void DrawEnemySprite(const Enemy& enemy, const Sprite& sprite);
 
 #pragma endregion

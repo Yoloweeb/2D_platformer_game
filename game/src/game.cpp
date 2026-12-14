@@ -544,7 +544,7 @@ void InitalizeSprites()
 
 	g_ShroomAttack.cols = 6;
 	g_ShroomAttack.frames = 6;
-	g_ShroomAttack.frameTime = 0.2f;
+	g_ShroomAttack.frameTime = 0.1f;
 	g_ShroomAttack.accumulatedTime = 0;
 	g_ShroomAttack.currentFrame = 0;
 
@@ -679,17 +679,19 @@ void FreeTextures()
 		utils::DeleteTexture(g_arrGrassTileTextures[idx]);
 		utils::DeleteTexture(g_arrDirtTileTextures[idx]);
 	}
-	// albert textures
+
+	// Player textures
 	FreeSpriteTextures(g_CharacterIdle);
 	FreeSpriteTextures(g_CharacterRun);
 	FreeSpriteTextures(g_CharacterJump);
 	FreeSpriteTextures(g_CharacterClimb);
 
-	// enemy textures 
+	// Mushroom textures
 	FreeSpriteTextures(g_ShroomAttack);
 	FreeSpriteTextures(g_ShroomIdle);
 	FreeSpriteTextures(g_ShroomRun);
 
+	// Terrain details
 	utils::DeleteTexture(g_ladderTexture);
 	utils::DeleteTexture(g_Coin.texture);
 	utils::DeleteTexture(g_TitleScreenTextTexture);
@@ -1501,17 +1503,35 @@ void DrawAttackHitbox() {
 		hitbox.width, hitbox.height);
 }
 
-void InitializeEnemy(Enemy& enemy, Point2f position)
+void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position)
 {
 	enemy.position = position;
+	enemy.type = type;
 
-	enemy.maxHealth = g_EnemyMaxHealth;
+	switch (type)
+	{
+	case EnemyType::mushroom:
+		enemy.size = g_EnemySize;
+		enemy.maxHealth = g_EnemyMaxHealth;
+		enemy.moveSpeed = g_EnemyMoveSpeed;
+		enemy.attackDamage = g_EnemyAttackDamage;
+		break;
+
+	case EnemyType::slime:
+		enemy.size = g_BossSize;
+		enemy.maxHealth = g_BossMaxHealth;
+		enemy.moveSpeed = g_BossMoveSpeed;
+		enemy.attackDamage = g_BossAttackDamage;
+		break;
+	}
+
 	enemy.currentHealth = enemy.maxHealth;
 	enemy.isAlive = true;
 
 	enemy.velocityY = 0.f;
 	enemy.isGrounded = false;
 	enemy.facingRight = true;
+	enemy.isMoving = false;
 
 	enemy.state = EnemyState::patrol;
 
@@ -1519,6 +1539,10 @@ void InitializeEnemy(Enemy& enemy, Point2f position)
 	enemy.hasAttackHit = false;
 	enemy.attackTimer = 0.f;
 	enemy.attackCooldownTimer = 0.f;
+
+	enemy.animationState = EnemyAnimationState::idle;
+	enemy.currentFrame = 0;
+	enemy.accumulatedTime = 0.f;
 }
 
 void InitializeRoomEnemies()
@@ -1538,63 +1562,67 @@ void InitializeRoomEnemies()
 			break;
 
 		case RoomId::room1_1:
-
 			g_EnemyCount[stage] = 2;
 
 			InitializeEnemy(
 				g_RoomEnemies[stage][0],
+				EnemyType::mushroom,
 				Point2f{ 160.f, 144.f });
 
 			InitializeEnemy(
 				g_RoomEnemies[stage][1],
+				EnemyType::mushroom,
 				Point2f{ 720.f, 624.f });
 
 			break;
 
 		case RoomId::room1_2:
-
 			g_EnemyCount[stage] = 2;
 
 			InitializeEnemy(
 				g_RoomEnemies[stage][0],
+				EnemyType::mushroom,
 				Point2f{ 400.f, 144.f });
 
 			InitializeEnemy(
 				g_RoomEnemies[stage][1],
+				EnemyType::mushroom,
 				Point2f{ 360.f, 384.f });
 
 			break;
 
 		case RoomId::room2_1:
-
 			g_EnemyCount[stage] = 2;
 
 			InitializeEnemy(
 				g_RoomEnemies[stage][0],
+				EnemyType::mushroom,
 				Point2f{ 200.f, 624.f });
 
 			InitializeEnemy(
 				g_RoomEnemies[stage][1],
+				EnemyType::mushroom,
 				Point2f{ 640.f, 624.f });
 
 			break;
 
 		case RoomId::room2_2:
-
 			g_EnemyCount[stage] = 2;
 
 			InitializeEnemy(
 				g_RoomEnemies[stage][0],
+				EnemyType::mushroom,
 				Point2f{ 520.f, 624.f });
 
 			InitializeEnemy(
 				g_RoomEnemies[stage][1],
+				EnemyType::mushroom,
 				Point2f{ 920.f, 624.f });
 
 			break;
 
 		case RoomId::boss:
-			// Giant slime will be initialized separately.
+			// Giant slime will be initialized later.
 			break;
 		}
 	}
@@ -1607,31 +1635,26 @@ void DrawEnemy(const Enemy& enemy)
 		return;
 	}
 
-	switch (enemy.state)
+	if (enemy.type == EnemyType::slime)
 	{
-	case EnemyState::patrol:
-		utils::SetColor(0.6f, 0.2f, 0.7f);
-		break;
-
-	case EnemyState::chase:
-		utils::SetColor(1.f, 0.6f, 0.f);
-		break;
-
-	case EnemyState::attack:
-		utils::SetColor(1.f, 0.f, 0.f);
-		break;
+		DrawEnemySprite(enemy, g_Slime);
+		return;
 	}
 
-	if (enemy.isAttacking)
+	switch (enemy.animationState)
 	{
-		utils::SetColor(1.f, 1.f, 0.f);
-	}
+	case EnemyAnimationState::idle:
+		DrawEnemySprite(enemy, g_ShroomIdle);
+		break;
 
-	utils::FillRect(
-		enemy.position.x,
-		enemy.position.y,
-		g_EnemySize,
-		g_EnemySize);
+	case EnemyAnimationState::run:
+		DrawEnemySprite(enemy, g_ShroomRun);
+		break;
+
+	case EnemyAnimationState::attack:
+		DrawEnemySprite(enemy, g_ShroomAttack);
+		break;
+	}
 }
 
 void DrawEnemies()
@@ -1660,15 +1683,13 @@ void DamageEnemy(Enemy& enemy, float damage)
 
 Rectf GetEnemyHitbox(const Enemy& enemy)
 {
-	Rectf hitbox
+	return Rectf
 	{
 		enemy.position.x,
 		enemy.position.y,
-		g_EnemySize,
-		g_EnemySize
+		enemy.size,
+		enemy.size
 	};
-
-	return hitbox;
 }
 
 bool IsOverlapping(const Rectf& rect1, const Rectf& rect2)
@@ -1733,6 +1754,8 @@ void UpdateEnemy(Enemy& enemy, float elapsedSec)
 	UpdateEnemyState(enemy);
 	UpdateEnemyAttack(enemy, elapsedSec);
 
+	const float previousX{ enemy.position.x };
+
 	float remainingTime{ elapsedSec };
 	const float maxPhysicsStep{ 1.f / 60.f };
 
@@ -1750,6 +1773,10 @@ void UpdateEnemy(Enemy& enemy, float elapsedSec)
 
 		remainingTime -= stepTime;
 	}
+
+	enemy.isMoving = enemy.position.x != previousX;
+
+	UpdateEnemyAnimation(enemy, elapsedSec);
 }
 
 void UpdateEnemies(float elapsedSec)
@@ -1762,34 +1789,54 @@ void UpdateEnemies(float elapsedSec)
 	}
 }
 
-void ResolveEnemyVerticalCollision(Enemy& enemy) {
+void ResolveEnemyVerticalCollision(Enemy& enemy)
+{
 	enemy.isGrounded = false;
 
-	const int firstCol{ static_cast<int>(enemy.position.x / tileSize) };
-	const int lastCol{ static_cast<int>((enemy.position.x + g_EnemySize - 0.001f) / tileSize) };
+	const int firstCol
+	{
+		static_cast<int>(enemy.position.x / tileSize)
+	};
+
+	const int lastCol
+	{
+		static_cast<int>(
+			(enemy.position.x + enemy.size - 0.001f) / tileSize)
+	};
 
 	if (enemy.velocityY > 0.f)
 	{
-		const int row{ static_cast<int>((enemy.position.y + g_EnemySize - 0.001f) / tileSize) };
+		const int row
+		{
+			static_cast<int>(
+				(enemy.position.y + enemy.size - 0.001f) / tileSize)
+		};
+
 		for (int col{ firstCol }; col <= lastCol; ++col)
 		{
 			if (IsSolidTile(row, col))
 			{
-				enemy.position.y = row * tileSize - g_EnemySize;
+				enemy.position.y = row * tileSize - enemy.size;
 				enemy.velocityY = 0.f;
 				enemy.isGrounded = true;
+				return;
 			}
 		}
 	}
 	else if (enemy.velocityY < 0.f)
 	{
-		const int row{ static_cast<int>(enemy.position.y / tileSize) };
+		const int row
+		{
+			static_cast<int>(enemy.position.y / tileSize)
+		};
+
 		for (int col{ firstCol }; col <= lastCol; ++col)
 		{
 			if (IsSolidTile(row, col))
 			{
 				enemy.position.y = (row + 1) * tileSize;
 				enemy.velocityY = 0.f;
+				return;
 			}
 		}
 	}
@@ -1830,11 +1877,11 @@ void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec)
 
 	if (enemy.facingRight)
 	{
-		enemy.position.x += g_EnemyMoveSpeed * elapsedSec;
+		enemy.position.x += enemy.moveSpeed * elapsedSec;
 	}
 	else
 	{
-		enemy.position.x -= g_EnemyMoveSpeed * elapsedSec;
+		enemy.position.x -= enemy.moveSpeed * elapsedSec;
 	}
 
 	ResolveEnemyHorizontalCollision(enemy);
@@ -1849,25 +1896,29 @@ void ResolveEnemyHorizontalCollision(Enemy& enemy)
 
 	const int lastRow
 	{
-		static_cast<int>((enemy.position.y + g_EnemySize - 0.001f) / tileSize)
+		static_cast<int>(
+			(enemy.position.y + enemy.size - 0.001f) / tileSize)
 	};
 
 	if (enemy.facingRight)
 	{
 		const int col
 		{
-			static_cast<int>((enemy.position.x + g_EnemySize - 0.001f) / tileSize)
+			static_cast<int>(
+				(enemy.position.x + enemy.size - 0.001f) / tileSize)
 		};
 
 		for (int row{ firstRow }; row <= lastRow; ++row)
 		{
 			if (IsSolidTile(row, col))
 			{
-				enemy.position.x = col * tileSize - g_EnemySize;
+				enemy.position.x = col * tileSize - enemy.size;
+
 				if (enemy.state == EnemyState::patrol)
 				{
 					enemy.facingRight = false;
 				}
+
 				return;
 			}
 		}
@@ -1884,10 +1935,12 @@ void ResolveEnemyHorizontalCollision(Enemy& enemy)
 			if (IsSolidTile(row, col))
 			{
 				enemy.position.x = (col + 1) * tileSize;
+
 				if (enemy.state == EnemyState::patrol)
 				{
 					enemy.facingRight = true;
 				}
+
 				return;
 			}
 		}
@@ -1900,7 +1953,7 @@ bool HasGroundAhead(const Enemy& enemy)
 
 	if (enemy.facingRight)
 	{
-		checkX += g_EnemySize + 2.f;
+		checkX += enemy.size + 2.f;
 	}
 	else
 	{
@@ -1909,7 +1962,7 @@ bool HasGroundAhead(const Enemy& enemy)
 
 	const float checkY
 	{
-		enemy.position.y + g_EnemySize + 2.f
+		enemy.position.y + enemy.size + 2.f
 	};
 
 	if (checkX < 0.f || checkX >= g_WindowWidth)
@@ -1998,16 +2051,16 @@ Rectf GetEnemyAttackHitbox(const Enemy& enemy)
 		enemy.position.x,
 		enemy.position.y,
 		g_EnemyAttackRange,
-		g_EnemySize
+		enemy.size
 	};
 
 	if (enemy.facingRight)
 	{
-		hitbox.left = enemy.position.x + g_EnemySize / 2.f;
+		hitbox.left = enemy.position.x + enemy.size / 2.f;
 	}
 	else
 	{
-		hitbox.left = enemy.position.x + g_EnemySize / 2.f
+		hitbox.left = enemy.position.x + enemy.size / 2.f
 			- g_EnemyAttackRange;
 	}
 
@@ -2016,9 +2069,11 @@ Rectf GetEnemyAttackHitbox(const Enemy& enemy)
 
 void EnemyAttack(Enemy& enemy)
 {
-	if (!enemy.isAlive || enemy.isAttacking ||
+	if (!enemy.isAlive ||
+		enemy.isAttacking ||
 		enemy.attackCooldownTimer > 0.f ||
-		!enemy.isGrounded || IsPlayerDead())
+		!enemy.isGrounded ||
+		IsPlayerDead())
 	{
 		return;
 	}
@@ -2026,11 +2081,13 @@ void EnemyAttack(Enemy& enemy)
 	FacePlayer(enemy);
 
 	enemy.isAttacking = true;
-	enemy.attackTimer = g_EnemyAttackWindup;
+	enemy.hasAttackHit = false;
+	enemy.attackTimer = g_EnemyAttackDuration;
 	enemy.attackCooldownTimer = g_EnemyAttackCooldown;
 }
 
-void UpdateEnemyAttack(Enemy& enemy, float elapsedSec) {
+void UpdateEnemyAttack(Enemy& enemy, float elapsedSec)
+{
 	if (enemy.attackCooldownTimer > 0.f)
 	{
 		enemy.attackCooldownTimer -= elapsedSec;
@@ -2045,16 +2102,23 @@ void UpdateEnemyAttack(Enemy& enemy, float elapsedSec) {
 	{
 		enemy.attackTimer -= elapsedSec;
 
-		if (enemy.attackTimer <= 0.f)
+		if (!enemy.hasAttackHit &&
+			enemy.attackTimer <= g_EnemyAttackDuration
+			- g_EnemyAttackWindup)
 		{
-			enemy.attackTimer = 0.f;
-			enemy.isAttacking = false;
+			enemy.hasAttackHit = true;
 
 			if (IsOverlapping(GetEnemyAttackHitbox(enemy),
 				GetPlayerHitbox()))
 			{
-				DamagePlayer(g_EnemyAttackDamage);
+				DamagePlayer(enemy.attackDamage);
 			}
+		}
+
+		if (enemy.attackTimer <= 0.f)
+		{
+			enemy.attackTimer = 0.f;
+			enemy.isAttacking = false;
 		}
 
 		return;
@@ -2072,5 +2136,134 @@ void ResetPlayerAttack()
 	g_AttackTimer = 0.f;
 	g_AttackCooldownTimer = 0.f;
 	g_HasAttackHit = false;
+}
+
+void UpdateEnemyAnimationState(Enemy& enemy)
+{
+	EnemyAnimationState newState{ EnemyAnimationState::idle };
+
+	if (enemy.isAttacking)
+	{
+		newState = EnemyAnimationState::attack;
+	}
+	else if (enemy.isMoving)
+	{
+		newState = EnemyAnimationState::run;
+	}
+
+	if (enemy.animationState != newState)
+	{
+		enemy.animationState = newState;
+		enemy.currentFrame = 0;
+		enemy.accumulatedTime = 0.f;
+	}
+}
+
+void UpdateEnemyFrame(Enemy& enemy, const Sprite& sprite, float elapsedSec)
+{
+	enemy.accumulatedTime += elapsedSec;
+
+	while (enemy.accumulatedTime >= sprite.frameTime)
+	{
+		enemy.accumulatedTime -= sprite.frameTime;
+		++enemy.currentFrame;
+
+		if (enemy.currentFrame >= sprite.frames)
+		{
+			enemy.currentFrame = 0;
+		}
+	}
+}
+
+void UpdateEnemyAnimation(Enemy& enemy, float elapsedSec)
+{
+	UpdateEnemyAnimationState(enemy);
+
+	if (enemy.type == EnemyType::slime)
+	{
+		UpdateEnemyFrame(enemy, g_Slime, elapsedSec);
+		return;
+	}
+
+	switch (enemy.animationState)
+	{
+	case EnemyAnimationState::idle:
+		UpdateEnemyFrame(enemy, g_ShroomIdle, elapsedSec);
+		break;
+
+	case EnemyAnimationState::run:
+		UpdateEnemyFrame(enemy, g_ShroomRun, elapsedSec);
+		break;
+
+	case EnemyAnimationState::attack:
+	{
+		const float attackElapsed
+		{
+			g_EnemyAttackDuration - enemy.attackTimer
+		};
+
+		enemy.currentFrame = static_cast<int>(
+			attackElapsed / g_ShroomAttack.frameTime);
+
+		if (enemy.currentFrame >= g_ShroomAttack.frames)
+		{
+			enemy.currentFrame = g_ShroomAttack.frames - 1;
+		}
+
+		break;
+	}
+	}
+}
+
+void DrawEnemySprite(const Enemy& enemy, const Sprite& sprite)
+{
+	const int rows{ sprite.frames / sprite.cols };
+
+	const float frameWidth
+	{
+		sprite.texture.width / static_cast<float>(sprite.cols)
+	};
+
+	const float frameHeight
+	{
+		sprite.texture.height / static_cast<float>(rows)
+	};
+
+	const int frameCol{ enemy.currentFrame % sprite.cols };
+	const int frameRow{ enemy.currentFrame / sprite.cols };
+
+	const Rectf srcRect
+	{
+		frameCol * frameWidth,
+		frameRow * frameHeight,
+		frameWidth,
+		frameHeight
+	};
+
+	float drawSize{ enemy.size };
+	float offsetY{ 0.f };
+
+	if (enemy.type == EnemyType::mushroom)
+	{
+		drawSize *= g_MushroomVisualScale;
+		offsetY = g_MushroomVisualOffsetY;
+	}
+
+	const Rectf dstRect
+	{
+		enemy.position.x - (drawSize - enemy.size) / 2.f,
+		enemy.position.y - (drawSize - enemy.size) + offsetY,
+		drawSize,
+		drawSize
+	};
+
+	if (enemy.facingRight || sprite.leftTexture.id == 0)
+	{
+		utils::DrawTexture(sprite.texture, dstRect, srcRect);
+	}
+	else
+	{
+		utils::DrawTexture(sprite.leftTexture, dstRect, srcRect);
+	}
 }
 #pragma endregion
