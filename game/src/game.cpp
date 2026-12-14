@@ -1029,9 +1029,7 @@ void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int sca
 
 	Rectf destRect{ position.x, position.y, drawWidth, frameHeight * scaler };
 	Rectf srcRect{ sourceX, frameHeight * row, frameWidth, frameHeight };
-
-	// Sprite flipping temporarily disabled.
-	/*
+	
 	if (g_FacingRight)
 	{
 		utils::DrawTexture(sprite.texture, destRect, srcRect);
@@ -1040,7 +1038,7 @@ void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int sca
 	{
 		utils::DrawTexture(sprite.leftTexture, destRect, srcRect);
 	}
-	*/
+	
 
 	// Draw the original sprite in both directions for now.
 	utils::DrawTexture(sprite.texture, destRect, srcRect);
