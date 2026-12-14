@@ -162,6 +162,7 @@ void UpdatePlayerAnimation(float elapsedSec, float moveDirection);
 
 bool IsSolidTile(int row, int col);
 bool IsLadder(int row, int col);
+bool IsPlayerOnLadder();
 void ResolveHorizontalCollision(float moveDirection);
 void ResolveVerticalCollision();
 
