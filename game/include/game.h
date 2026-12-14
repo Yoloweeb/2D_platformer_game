@@ -40,6 +40,12 @@ enum class CharState {
 	climb
 };
 
+enum class EnemyState {
+	patrol,
+	chase,
+	attack
+};
+
 #pragma endregion
 
 #pragma region myStructs
