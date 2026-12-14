@@ -2348,4 +2348,28 @@ void DrawEnemyHealthBar(const Enemy& enemy)
 		barWidth * healthRatio,
 		barHeight);
 }
+
+void UpdateBoss(Enemy& enemy, float elapsedSec)
+{
+	float remainingTime{ elapsedSec };
+	const float maxPhysicsStep{ 1.f / 60.f };
+
+	while (remainingTime > 0.f)
+	{
+		float stepTime{ remainingTime };
+
+		if (stepTime > maxPhysicsStep)
+		{
+			stepTime = maxPhysicsStep;
+		}
+
+		UpdateEnemyVerticalMovement(enemy, stepTime);
+
+		remainingTime -= stepTime;
+	}
+
+	enemy.isMoving = false;
+
+	UpdateEnemyAnimation(enemy, elapsedSec);
+}
 #pragma endregion
