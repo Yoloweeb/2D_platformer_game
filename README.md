@@ -81,7 +81,7 @@ Make sure the required textures and resource folders remain in their original lo
 
 The game includes a complete gameplay loop, from entering the first room to defeating the final boss or dying and restarting the adventure.
 
-** Gameplay Video **
+**Gameplay Video**
 
 
 
