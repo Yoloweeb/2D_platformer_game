@@ -515,6 +515,19 @@ namespace utils
 
 #pragma region CollisionFunctionality
 
+	// array index 
+
+	int GetRow(int index, int numCols)
+	{
+		return index / numCols;
+	}
+
+	int GetCol(int index, int numCols)
+	{
+		return index % numCols;
+	}
+
+
 
 #pragma endregion CollisionFunctionality
 }
