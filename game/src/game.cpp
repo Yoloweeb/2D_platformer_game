@@ -664,9 +664,9 @@ void LoadTextures()
 	utils::TextureFromFile("./terainTiles/ladder_tile.png", g_ladderTexture);
 	utils::TextureFromFile("./terainTiles/coin_sprite.png", g_Coin.texture);
 
-	utils::TextureFromFile(".endscreens/victorytexture.png", g_VictoryTexture);
+	utils::TextureFromFile("./endscreens/victorytexture.png", g_VictoryTexture);
 
-	utils::TextureFromFile(".endscreens/gameovertexture.png", g_GameOverTexture);
+	utils::TextureFromFile("./endscreens/gameovertexture.png", g_GameOverTexture);
 }
 
 void FreeSpriteTextures(Sprite& sprite)
@@ -2920,8 +2920,6 @@ void DrawVictoryScreen()
 	{
 		utils::DrawTexture(g_VictoryTexture, destRect);
 	}
-
-	DrawCoinScore(g_CoinScore);
 }
 
 void DrawGameOverScreen()
@@ -2943,7 +2941,5 @@ void DrawGameOverScreen()
 	{
 		utils::DrawTexture(g_GameOverTexture, destRect);
 	}
-
-	DrawCoinScore(g_CoinScore);
 }
 #pragma endregion
