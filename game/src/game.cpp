@@ -1628,5 +1628,34 @@ void EnemyAttack(Enemy& enemy)
 	enemy.attackCooldownTimer = g_EnemyAttackCooldown;
 }
 
+void UpdateEnemyAttack(Enemy& enemy, float elapsedSec) {
+	if (enemy.attackCooldownTimer > 0.f)
+	{
+		enemy.attackCooldownTimer -= elapsedSec;
 
+		if (enemy.attackCooldownTimer < 0.f)
+		{
+			enemy.attackCooldownTimer = 0.f;
+		}
+	}
+
+	if (enemy.isAttacking)
+	{
+		enemy.attackTimer -= elapsedSec;
+
+		if (enemy.attackTimer <= 0.f)
+		{
+			enemy.attackTimer = 0.f;
+			enemy.isAttacking = false;
+
+			if (IsOverlapping(GetEnemyAttackHitbox(enemy),
+				GetPlayerHitbox()))
+			{
+				DamagePlayer(g_EnemyAttackDamage);
+			}
+		}
+
+		return;
+	}
+}
 #pragma endregion
