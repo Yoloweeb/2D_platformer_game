@@ -76,4 +76,751 @@ void FreeGrid() {
 	}
 }
 
+	int randomRoom2{ rand() % 2 };
+	if (randomRoom2 == 0)
+	{
+		g_RoomRoute[2] = RoomId::room2_1;
+	}
+	else
+	{
+		g_RoomRoute[2] = RoomId::room2_2;
+	}
+
+	g_RoomRoute[3] = RoomId::boss;
+}
+
+void StartNewRun()
+{
+	GenerateRoomRoute();
+	g_CurrentStage = 0;
+	g_MoveLeft = false;
+	g_MoveRight = false;
+	g_ClimbHeld = false;
+	LoadCurrentRoom(false);
+	std::cout << "A/D or arrows: move | Space/Up: jump | W by a wall: climb in Rooms 1 and 2 | R: restart\n";
+}
+
+// Copy a fixed room template into the already allocated dynamic tilemap.
+void CopyRoomTemplate(const TileType room[g_GridHeight][g_GridWidth])
+{
+	for (int row{ 0 }; row < g_GridHeight; ++row)
+	{
+		for (int col{ 0 }; col < g_GridWidth; ++col)
+		{
+			g_pTileMap[row][col] = room[row][col];
+		}
+	}
+}
+
+void LoadCurrentRoom(bool spawnAtExit)
+{
+	switch (g_RoomRoute[g_CurrentStage])
+	{
+	case RoomId::start:
+		CopyRoomTemplate(g_StartRoom);
+		std::cout << "Starting room\n";
+		break;
+	case RoomId::room1_1:
+		CopyRoomTemplate(g_Room1_1);
+		std::cout << "Room 1_1\n";
+		break;
+	case RoomId::room1_2:
+		CopyRoomTemplate(g_Room1_2);
+		std::cout << "Room 1_2\n";
+		break;
+	case RoomId::room2_1:
+		CopyRoomTemplate(g_Room2_1);
+		std::cout << "Room 2_1\n";
+		break;
+	case RoomId::room2_2:
+		CopyRoomTemplate(g_Room2_2);
+		std::cout << "Room 2_2\n";
+		break;
+	case RoomId::boss:
+		CopyRoomTemplate(g_BossRoom);
+		std::cout << "Boss arena reached (boss combat not implemented yet).\n";
+		break;
+	}
+
+	SpawnPlayerInRoom(spawnAtExit);
+}
+
+void SpawnPlayerInRoom(bool spawnAtExit)
+{
+	// When going backwards, appear just inside the previous room's exit.
+	// The player must not overlap a door tile immediately after spawning.
+	if (spawnAtExit)
+	{
+		if (g_CurrentStage == 0)
+		{
+			// Starting room: exit on the right, with ground at row 15.
+			g_charPos = Point2f{ g_WindowWidth - tileSize - g_PlayerDrawSize,
+				15.f * tileSize - g_PlayerDrawSize };
+			g_FacingRight = false;
+		}
+		else
+		{
+			// Rooms 1 and 2: exit on the left, with ground at row 17.
+			g_charPos = Point2f{ tileSize, 17.f * tileSize - g_PlayerDrawSize };
+			g_FacingRight = true;
+		}
+	}
+	else if (g_CurrentStage == 0)
+	{
+		g_charPos = Point2f{ 300.f, 300.f };
+		g_FacingRight = true;
+	}
+	else if (g_CurrentStage == 1)
+	{
+		// Upper-left entrance of either Room 1 variant.
+		g_charPos = Point2f{ tileSize, 5.f * tileSize - g_PlayerDrawSize };
+		g_FacingRight = true;
+	}
+	else
+	{
+		// Lower-right entrance of either Room 2 variant and the boss arena.
+		g_charPos = Point2f{ g_WindowWidth - tileSize - g_PlayerDrawSize,
+			17.f * tileSize - g_PlayerDrawSize };
+		g_FacingRight = false;
+	}
+
+	g_PlayerVelocityY = 0.f;
+	g_JumpRequested = false;
+	g_IsGrounded = false;
+	g_IsClimbing = false;
+	g_characterState = CharState::idle;
+	g_CharacterIdle.currentFrame = 0;
+	g_CharacterIdle.accumulatedTime = 0.f;
+}
+
+bool PlayerTouchesTile(TileType tileType)
+{
+	// Check only cells overlapped by the player's collision rectangle.
+	const int firstRow{ static_cast<int>(g_charPos.y / tileSize) };
+	const int lastRow{ static_cast<int>((g_charPos.y + g_PlayerDrawSize - 0.001f) / tileSize) };
+	const int firstCol{ static_cast<int>(g_charPos.x / tileSize) };
+	const int lastCol{ static_cast<int>((g_charPos.x + g_PlayerDrawSize - 0.001f) / tileSize) };
+
+	for (int row{ firstRow }; row <= lastRow; ++row)
+	{
+		for (int col{ firstCol }; col <= lastCol; ++col)
+		{
+			if (row >= 0 && row < g_GridHeight && col >= 0 && col < g_GridWidth &&
+				g_pTileMap[row][col] == tileType)
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+void UpdateRoomTransition()
+{
+	// Exit leads forward; entrance leads backward. The route stays the same.
+	if (g_CurrentStage < g_RoomCount - 1 && PlayerTouchesTile(TileType::exit))
+	{
+		++g_CurrentStage;
+		LoadCurrentRoom(false);
+	}
+	else if (g_CurrentStage > 0 && PlayerTouchesTile(TileType::playerSpawn))
+	{
+		--g_CurrentStage;
+		LoadCurrentRoom(true);
+	}
+}
+
+void InitalizeSprites()
+{
+	// character idle(no movement) sprite
+	g_CharacterIdle.cols = 2;
+	g_CharacterIdle.frames = 2;
+	g_CharacterIdle.frameTime = 0.35f;
+	g_CharacterIdle.accumulatedTime = 0.f;
+	g_CharacterIdle.currentFrame = 0;
+
+	// character run sprite
+	g_CharacterRun.cols = 5;
+	g_CharacterRun.frames = 5;
+	g_CharacterRun.frameTime = 0.1f;
+	g_CharacterRun.accumulatedTime = 0.f;
+	g_CharacterRun.currentFrame = 0;
+
+	// character jump sprite
+	g_CharacterJump.cols = 4;
+	g_CharacterJump.frames = 4;
+	g_CharacterJump.frameTime = 0.12f;
+	g_CharacterJump.accumulatedTime = 0.f;
+	g_CharacterJump.currentFrame = 0;
+
+	// Existing climb sprite sheet contains two frames.
+	g_CharacterClimb.cols = 2;
+	g_CharacterClimb.frames = 2;
+	g_CharacterClimb.frameTime = 0.15f;
+	g_CharacterClimb.accumulatedTime = 0.f;
+	g_CharacterClimb.currentFrame = 0;
+}
+
+void LoadSpriteTextures(Sprite& sprite, const std::string& rightFilePath, const std::string& leftFilePath)
+{
+	bool rightLoaded{ utils::TextureFromFile(rightFilePath, sprite.texture) };
+	bool leftLoaded{ utils::TextureFromFile(leftFilePath, sprite.leftTexture) };
+
+	if (!rightLoaded || !leftLoaded)
+	{
+		std::cout << "Error loading character sprite: " << rightFilePath << '\n';
+	}
+}
+
+void LoadTextures()
+{
+	// Load the nine existing terrain textures.
+	for (int idx{ 0 }; idx < nrTiles; ++idx)
+	{
+		std::string tileFilePath{ "./grassTiles/tile_000" + std::to_string(idx + 1) + ".png" };
+		bool isLoaded{ utils::TextureFromFile(tileFilePath, g_arrTileTextures[idx]) };
+		if (!isLoaded)
+		{
+			std::cout << "Error loading texture: " << tileFilePath << '\n';
+		}
+	}
+
+	// Each animation has two versions: the original, and a mirrored copy.
+	LoadSpriteTextures(g_CharacterIdle,
+		"./character_sprite/character_idle_sprite.png",
+		"./character_sprite/character_idle_sprite_left.png");
+
+	LoadSpriteTextures(g_CharacterRun,
+		"./character_sprite/character_run_sprite.png",
+		"./character_sprite/character_run_sprite_left.png");
+
+	LoadSpriteTextures(g_CharacterJump,
+		"./character_sprite/character_jump_sprite.png",
+		"./character_sprite/character_jump_sprite_left.png");
+
+	LoadSpriteTextures(g_CharacterClimb,
+		"./character_sprite/character_climb_sprite.png",
+		"./character_sprite/character_climb_sprite_left.png");
+}
+
+void FreeSpriteTextures(Sprite& sprite)
+{
+	utils::DeleteTexture(sprite.texture);
+	utils::DeleteTexture(sprite.leftTexture);
+}
+
+void FreeTextures()
+{
+	for (int idx{ 0 }; idx < nrTiles; ++idx)
+	{
+		utils::DeleteTexture(g_arrTileTextures[idx]);
+	}
+
+	FreeSpriteTextures(g_CharacterIdle);
+	FreeSpriteTextures(g_CharacterRun);
+	FreeSpriteTextures(g_CharacterJump);
+	FreeSpriteTextures(g_CharacterClimb);
+}
+
+void DrawTileMap()
+{
+	//draws tiles from array
+	Point2f coord{ 0, 0 };
+	for (int row{0}; row < g_GridHeight; ++row)
+	{
+		coord.y = row * tileSize;
+		for (int col{0}; col < g_GridWidth; ++col)
+		{
+			coord.x = col * tileSize;
+			TileType currentTile{g_pTileMap[row][col]};
+			DrawTile(currentTile, coord,row, col);
+		}
+	}
+}
+
+void DrawTile(TileType currentTile, Point2f coord, int row, int col)
+{
+	Rectf dstRect{
+		coord.x, coord.y, 
+		tileSize, tileSize
+	};
+	Rectf srcRect{ 
+		0, 0, 
+		g_arrTileTextures[0].width, g_arrTileTextures[0].width
+	};
+
+	TileType tileAbove{ currentTile };
+	TileType tileBellow{ currentTile };
+	TileType tileLeft{ currentTile };
+	TileType tileRight{ currentTile };
+
+	if (row - 1 >= 0)
+	{
+		tileAbove = g_pTileMap[row - 1][col];
+	}
+	if (row + 1 < g_GridHeight)
+	{
+		tileBellow = g_pTileMap[row + 1][col];
+	}
+	if (col - 1 >= 0)
+	{
+		tileLeft = g_pTileMap[row][col - 1];
+	}
+	if (col + 1 < g_GridWidth)
+	{
+		tileRight = g_pTileMap[row][col + 1];
+	}
+
+
+	// Doors are non-solid, just like empty tiles.
+	if (tileAbove == TileType::exit || tileAbove == TileType::playerSpawn)
+	{
+		tileAbove = TileType::empty;
+	}
+	if (tileBellow == TileType::exit || tileBellow == TileType::playerSpawn)
+	{
+		tileBellow = TileType::empty;
+	}
+	if (tileLeft == TileType::exit || tileLeft == TileType::playerSpawn)
+	{
+		tileLeft = TileType::empty;
+	}
+	if (tileRight == TileType::exit || tileRight == TileType::playerSpawn)
+	{
+		tileRight = TileType::empty;
+	}
+
+	switch (currentTile)
+	{
+
+	case TileType::floor:
+
+		utils::DrawTexture(g_arrTileTextures[4], dstRect, srcRect);
+
+		// horizontal floor tiles
+		if ((currentTile == tileLeft || tileLeft == TileType::wall) && (currentTile == tileRight || tileRight == TileType::wall) && tileAbove == TileType::empty)
+		{
+			utils::DrawTexture(g_arrTileTextures[1], dstRect, srcRect);
+		}
+		if ((currentTile == tileLeft || tileLeft == TileType::wall) && (currentTile == tileRight || tileRight == TileType::wall) && tileBellow == TileType::empty)
+		{
+			utils::DrawTexture(g_arrTileTextures[7], dstRect, srcRect);
+		}
+
+		//vert tiles
+		if ((currentTile == tileAbove && currentTile == tileBellow) && tileRight == TileType::wall)
+		{
+			utils::DrawTexture(g_arrTileTextures[3], dstRect, srcRect);
+		}
+		if ((currentTile == tileAbove && currentTile == tileBellow) && tileLeft == TileType::wall)
+		{
+			utils::DrawTexture(g_arrTileTextures[5], dstRect, srcRect);
+		}
+		
+		// corner tiles
+		if (tileAbove == TileType::empty && tileLeft == TileType::empty)
+		{
+			utils::DrawTexture(g_arrTileTextures[0], dstRect, srcRect);
+		}
+		if (tileAbove == TileType::empty && tileRight == TileType::empty)
+		{
+			utils::DrawTexture(g_arrTileTextures[2], dstRect, srcRect);
+		}
+		if (tileBellow == TileType::empty && tileLeft == TileType::empty)
+		{
+			utils::DrawTexture(g_arrTileTextures[6], dstRect, srcRect);
+		}
+		if (tileBellow == TileType::empty && tileRight == TileType::empty)
+		{
+			utils::DrawTexture(g_arrTileTextures[8], dstRect, srcRect);
+		}
+		
+		break;
+
+	case TileType::wall:
+		utils::DrawTexture(g_arrTileTextures[4], dstRect, srcRect);
+		break;
+
+	// Doors keep their tile types for transitions, but are not drawn.
+	case TileType::exit:
+	case TileType::playerSpawn:
+	case TileType::empty:
+		break;
+
+	default:
+		break;
+	}
+}
+
+// Return -1 for left, 1 for right, and 0 when there is no horizontal input.
+float GetMoveDirection()
+{
+	float moveDirection{};
+
+	if (g_MoveLeft)
+	{
+		moveDirection -= 1.f;
+	}
+	if (g_MoveRight)
+	{
+		moveDirection += 1.f;
+	}
+
+	return moveDirection;
+}
+
+// Update the player's position in small steps to reduce the chance of passing through tiles.
+void UpdatePlayerMovement(float elapsedSec, float moveDirection)
+{
+	float remainingTime{ elapsedSec };
+	const float maxPhysicsStep{ 1.f / 60.f };
+
+	while (remainingTime > 0.f)
+	{
+		float stepTime{ remainingTime };
+		if (stepTime > maxPhysicsStep)
+		{
+			stepTime = maxPhysicsStep;
+		}
+
+		UpdatePlayerHorizontalMovement(stepTime, moveDirection);
+		if (!UpdatePlayerClimb(stepTime))
+		{
+			HandlePlayerJump();
+			UpdatePlayerVerticalMovement(stepTime);
+		}
+
+		remainingTime -= stepTime;
+	}
+}
+
+// Move horizontally, keep the player inside the window, then resolve wall collisions.
+void UpdatePlayerHorizontalMovement(float stepTime, float moveDirection)
+{	
+	if (moveDirection < 0.f)
+	{
+		g_FacingRight = false;
+	}
+	else if (moveDirection > 0.f)
+	{
+		g_FacingRight = true;
+	}
+
+	g_charPos.x += moveDirection * g_PlayerMoveSpeed * stepTime;
+
+	if (g_charPos.x < 0.f)
+	{
+		g_charPos.x = 0.f;
+	}
+	if (g_charPos.x > g_WindowWidth - g_PlayerDrawSize)
+	{
+		g_charPos.x = g_WindowWidth - g_PlayerDrawSize;
+	}
+
+	ResolveHorizontalCollision(moveDirection);
+}
+
+// Detect a wall directly against either side of the player's collision box.
+int GetClimbWallDirection()
+{
+	const int firstRow{ static_cast<int>(g_charPos.y / tileSize) };
+	const int lastRow{ static_cast<int>((g_charPos.y + g_PlayerDrawSize - 0.001f) / tileSize) };
+	const int leftCol{ static_cast<int>((g_charPos.x - 0.5f) / tileSize) };
+	const int rightCol{ static_cast<int>((g_charPos.x + g_PlayerDrawSize + 0.5f) / tileSize) };
+
+	for (int row{ firstRow }; row <= lastRow; ++row)
+	{
+		if (g_charPos.x > 0.5f && IsSolidTile(row, leftCol))
+		{
+			return -1;
+		}
+		if (g_charPos.x + g_PlayerDrawSize < g_WindowWidth - 0.5f &&
+			IsSolidTile(row, rightCol))
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+
+// Hold W against a wall to climb. Keep the original jump behaviour otherwise.
+bool UpdatePlayerClimb(float stepTime)
+{
+	g_IsClimbing = false;
+	if (!g_ClimbHeld || g_CurrentStage == 0 || g_CurrentStage == g_RoomCount - 1)
+	{
+		return false;
+	}
+
+	const int wallDirection{ GetClimbWallDirection() };
+	if (wallDirection == 0)
+	{
+		return false;
+	}
+
+	g_IsClimbing = true;
+	g_FacingRight = wallDirection > 0;
+	g_JumpRequested = false;
+	g_PlayerVelocityY = -g_PlayerClimbSpeed;
+	g_charPos.y += g_PlayerVelocityY * stepTime;
+	ResolveVerticalCollision();
+	if (g_charPos.y < 0.f)
+	{
+		g_charPos.y = 0.f;
+	}
+
+	// Climbing velocity should not continue after releasing W.
+	g_PlayerVelocityY = 0.f;
+	return true;
+}
+
+// Start a jump only when grounded. The request is consumed after this check.
+void HandlePlayerJump()
+{
+	if (g_JumpRequested && g_IsGrounded)
+	{
+		g_PlayerVelocityY = -g_PlayerJumpSpeed;
+		g_IsGrounded = false;
+	}
+
+	g_JumpRequested = false;
+}
+
+// Apply gravity, move vertically, resolve tile collisions, and clamp to the window.
+void UpdatePlayerVerticalMovement(float stepTime)
+{
+	g_PlayerVelocityY += g_PlayerGravity * stepTime;
+	g_charPos.y += g_PlayerVelocityY * stepTime;
+	ResolveVerticalCollision();
+
+	if (g_charPos.y < 0.f)
+	{
+		g_charPos.y = 0.f;
+		if (g_PlayerVelocityY < 0.f)
+		{
+			g_PlayerVelocityY = 0.f;
+		}
+	}
+
+	if (g_charPos.y > g_WindowHeight - g_PlayerDrawSize)
+	{
+		g_charPos.y = g_WindowHeight - g_PlayerDrawSize;
+		g_PlayerVelocityY = 0.f;
+		g_IsGrounded = true;
+	}
+}
+
+// Select idle, run, or jump animation and advance its frames.
+void UpdatePlayerAnimation(float elapsedSec, float moveDirection)
+{
+	CharState newState{ CharState::idle };
+
+	if (g_IsClimbing)
+	{
+		newState = CharState::climb;
+	}
+	else if (!g_IsGrounded)
+	{
+		newState = CharState::jump;
+	}
+	else if (moveDirection != 0.f)
+	{
+		newState = CharState::run;
+	}
+
+	bool resetAnimation{ newState != g_characterState };
+	g_characterState = newState;
+
+	switch (g_characterState)
+	{
+	case CharState::idle:
+		UpdateSpriteAnimation(g_CharacterIdle, elapsedSec, resetAnimation);
+		break;
+	case CharState::run:
+		UpdateSpriteAnimation(g_CharacterRun, elapsedSec, resetAnimation);
+		break;
+	case CharState::jump:
+		UpdateSpriteAnimation(g_CharacterJump, elapsedSec, resetAnimation);
+		break;
+	case CharState::climb:
+		UpdateSpriteAnimation(g_CharacterClimb, elapsedSec, resetAnimation);
+		break;
+	}
+
+}
+
+// Floor and wall tiles block the player's movement. Empty tiles are passable.
+bool IsSolidTile(int row, int col)
+{
+	if (row < 0 || row >= g_GridHeight || col < 0 || col >= g_GridWidth)
+	{
+		return false;
+	}
+
+	const TileType tile{ g_pTileMap[row][col] };
+	return tile == TileType::floor || tile == TileType::wall;
+}
+
+void ResolveHorizontalCollision(float moveDirection)
+{
+	if (moveDirection == 0.f)
+	{
+		return;
+	}
+
+	const int firstRow{ static_cast<int>(g_charPos.y / tileSize) };
+	const int lastRow{ static_cast<int>((g_charPos.y + g_PlayerDrawSize - 0.001f) / tileSize) };
+
+	if (moveDirection > 0.f)
+	{
+		const int col{ static_cast<int>((g_charPos.x + g_PlayerDrawSize - 0.001f) / tileSize) };
+		for (int row{ firstRow }; row <= lastRow; ++row)
+		{
+			if (IsSolidTile(row, col))
+			{
+				g_charPos.x = col * tileSize - g_PlayerDrawSize;
+			}
+		}
+	}
+	else
+	{
+		const int col{ static_cast<int>(g_charPos.x / tileSize) };
+		for (int row{ firstRow }; row <= lastRow; ++row)
+		{
+			if (IsSolidTile(row, col))
+			{
+				g_charPos.x = (col + 1) * tileSize;
+			}
+		}
+	}
+}
+
+void ResolveVerticalCollision()
+{
+	g_IsGrounded = false;
+
+	const int firstCol{ static_cast<int>(g_charPos.x / tileSize) };
+	const int lastCol{ static_cast<int>((g_charPos.x + g_PlayerDrawSize - 0.001f) / tileSize) };
+
+	if (g_PlayerVelocityY > 0.f)
+	{
+		const int row{ static_cast<int>((g_charPos.y + g_PlayerDrawSize - 0.001f) / tileSize) };
+		for (int col{ firstCol }; col <= lastCol; ++col)
+		{
+			if (IsSolidTile(row, col))
+			{
+				g_charPos.y = row * tileSize - g_PlayerDrawSize;
+				g_PlayerVelocityY = 0.f;
+				g_IsGrounded = true;
+			}
+		}
+	}
+	else if (g_PlayerVelocityY < 0.f)
+	{
+		const int row{ static_cast<int>(g_charPos.y / tileSize) };
+		for (int col{ firstCol }; col <= lastCol; ++col)
+		{
+			if (IsSolidTile(row, col))
+			{
+				g_charPos.y = (row + 1) * tileSize;
+				g_PlayerVelocityY = 0.f;
+			}
+		}
+	}
+}
+
+void UpdateSpriteAnimation(Sprite& sprite, float elapsedSec, bool resetAnimation)
+{
+	if (resetAnimation)
+	{
+		sprite.currentFrame = 0;
+		sprite.accumulatedTime = 0.f;
+	}
+
+	UpdateFrame(sprite, elapsedSec);
+}
+
+void UpdateFrame(Sprite& sprite, float elapsedSec)
+{
+	sprite.accumulatedTime += elapsedSec;
+
+	// The while loop can advance more than one frame if a frame takes unusually long.
+	while (sprite.accumulatedTime >= sprite.frameTime)
+	{
+		sprite.accumulatedTime -= sprite.frameTime;
+		++sprite.currentFrame;
+
+		if (sprite.currentFrame >= sprite.frames)
+		{
+			sprite.currentFrame = 0;
+		}
+	}
+}
+
+void DrawAction(CharState state, Point2f position, int scaler)
+{
+	switch (state)
+	{
+	case CharState::idle:
+		DrawSprite(g_CharacterIdle, state, position, scaler);
+		break;
+	case CharState::run:
+		DrawSprite(g_CharacterRun, state, position, scaler);
+		break;
+	case CharState::jump:
+		DrawSprite(g_CharacterJump, state, position, scaler);
+		break;
+	case CharState::climb:
+		DrawSprite(g_CharacterClimb, state, position, scaler);
+		break;
+	}
+}
+
+void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int scaler)
+{
+	if (sprite.texture.id == 0 || sprite.cols <= 0 || sprite.frames <= 0)
+	{
+		return;
+	}
+
+	// Integer division and modulo find the current frame in the sheet.
+	const int rows{ sprite.frames / sprite.cols };
+	const int row{ sprite.currentFrame / sprite.cols };
+	const int col{ sprite.currentFrame % sprite.cols };
+
+	float frameWidth{ sprite.texture.width / sprite.cols };
+	const float frameHeight{ sprite.texture.height / rows };
+	float sourceX{ frameWidth * col };
+	float drawWidth{ frameWidth * scaler };
+
+	// The existing climb sheet has two frames: 8 pixels and 7 pixels wide.
+	if (state == CharState::climb)
+	{
+		sourceX = col * 8.f;
+		frameWidth = 8.f;
+		if (col == 1)
+		{
+			frameWidth = 7.f;
+		}
+		drawWidth = 8.f * scaler;
+	}
+
+	Rectf destRect{ position.x, position.y, drawWidth, frameHeight * scaler };
+	Rectf srcRect{ sourceX, frameHeight * row, frameWidth, frameHeight };
+	
+	if (g_FacingRight)
+	{
+		utils::DrawTexture(sprite.texture, destRect, srcRect);
+	}
+	else if (sprite.leftTexture.id != 0)
+	{
+		utils::DrawTexture(sprite.leftTexture, destRect, srcRect);
+	}
+	
+
+	// Draw the original sprite in both directions for now.
+	utils::DrawTexture(sprite.texture, destRect, srcRect);
+}
+
+
 #pragma endregion

@@ -47,6 +47,9 @@ TileType** g_pGrid{ nullptr };
 const int nrCharacterTexture{ 5 };
 utils::Texture g_ArrCharacterTexture[nrCharacterTexture]{};
 
+const float g_MaxHealth{ 100.f };
+float g_currentHealth{};
+
 #pragma endregion
 
 #pragma region gameFunctions
