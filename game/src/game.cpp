@@ -1244,6 +1244,10 @@ void InitializeEnemy()
 	g_TestEnemy.isGrounded = false;
 	g_TestEnemy.facingRight = true;
 	g_TestEnemy.state = EnemyState::patrol;
+
+	g_TestEnemy.isAttacking = false;
+	g_TestEnemy.attackTimer = 0.f;
+	g_TestEnemy.attackCooldownTimer = 0.f;
 }
 
 void DrawEnemy()
@@ -1572,6 +1576,56 @@ void FacePlayer(Enemy& enemy)
 	{
 		enemy.facingRight = false;
 	}
+}
+
+Rectf GetPlayerHitbox()
+{
+	return Rectf
+	{
+		g_charPos.x,
+		g_charPos.y,
+		g_PlayerDrawSize,
+		g_PlayerDrawSize
+	};
+}
+
+Rectf GetEnemyAttackHitbox(const Enemy& enemy)
+{
+	Rectf hitbox
+	{
+		enemy.position.x,
+		enemy.position.y,
+		g_EnemyAttackRange,
+		g_EnemySize
+	};
+
+	if (enemy.facingRight)
+	{
+		hitbox.left = enemy.position.x + g_EnemySize / 2.f;
+	}
+	else
+	{
+		hitbox.left = enemy.position.x + g_EnemySize / 2.f
+			- g_EnemyAttackRange;
+	}
+
+	return hitbox;
+}
+
+void EnemyAttack(Enemy& enemy)
+{
+	if (!enemy.isAlive || enemy.isAttacking ||
+		enemy.attackCooldownTimer > 0.f ||
+		!enemy.isGrounded || IsPlayerDead())
+	{
+		return;
+	}
+
+	FacePlayer(enemy);
+
+	enemy.isAttacking = true;
+	enemy.attackTimer = g_EnemyAttackWindup;
+	enemy.attackCooldownTimer = g_EnemyAttackCooldown;
 }
 
 

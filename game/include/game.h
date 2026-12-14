@@ -251,4 +251,9 @@ bool HasGroundAhead(const Enemy& enemy);
 void UpdateEnemyState(Enemy& enemy);
 void FacePlayer(Enemy& enemy);
 
+void EnemyAttack(Enemy& enemy);
+void UpdateEnemyAttack(Enemy& enemy, float elapsedSec);
+Rectf GetEnemyAttackHitbox(const Enemy& enemy);
+Rectf GetPlayerHitbox();
+
 #pragma endregion
