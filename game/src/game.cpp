@@ -2363,24 +2363,14 @@ void DrawEnemyHealthBar(const Enemy& enemy)
 
 void UpdateBoss(Enemy& enemy, float elapsedSec)
 {
-	float remainingTime{ elapsedSec };
-	const float maxPhysicsStep{ 1.f / 60.f };
+	UpdateBossState(enemy, elapsedSec);
 
-	while (remainingTime > 0.f)
-	{
-		float stepTime{ remainingTime };
+	const float previousX{ enemy.position.x };
 
-		if (stepTime > maxPhysicsStep)
-		{
-			stepTime = maxPhysicsStep;
-		}
+	UpdateBossMovement(enemy, elapsedSec);
 
-		UpdateEnemyVerticalMovement(enemy, stepTime);
-
-		remainingTime -= stepTime;
-	}
-
-	enemy.isMoving = false;
+	enemy.isMoving =
+		enemy.position.x != previousX;
 
 	UpdateEnemyAnimation(enemy, elapsedSec);
 }
@@ -2662,5 +2652,52 @@ void HandleBossLanding(Enemy& enemy)
 	enemy.bossVelocityX = 0.f;
 	enemy.bossState = BossState::recovery;
 	enemy.bossStateTimer = g_BossRecoveryDuration;
+}
+
+void DrawBossAttackWarning(const Enemy& enemy)
+{
+	if (enemy.type != EnemyType::slime ||
+		!enemy.isAlive ||
+		enemy.bossState != BossState::windup)
+	{
+		return;
+	}
+
+	const float floorY{ 17.f * tileSize };
+
+	const int flash
+	{
+		static_cast<int>(enemy.bossStateTimer * 10.f)
+	};
+
+	if (flash % 2 == 0)
+	{
+		return;
+	}
+
+	utils::SetColor(1.f, 0.2f, 0.1f, 0.5f);
+
+	switch (enemy.bossAttackType)
+	{
+	case BossAttackType::jump:
+
+		utils::FillRect(
+			enemy.bossTargetX - enemy.size / 2.f,
+			floorY - 8.f,
+			enemy.size,
+			8.f);
+
+		break;
+
+	case BossAttackType::slam:
+
+		utils::FillRect(
+			enemy.position.x - g_BossSlamRange,
+			floorY - 8.f,
+			enemy.size + g_BossSlamRange * 2.f,
+			8.f);
+
+		break;
+	}
 }
 #pragma endregion
