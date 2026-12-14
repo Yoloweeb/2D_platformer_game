@@ -2569,4 +2569,98 @@ void UpdateBossState(Enemy& enemy, float elapsedSec)
 		break;
 	}
 }
+
+void UpdateBossMovement(Enemy& enemy, float elapsedSec)
+{
+	float remainingTime{ elapsedSec };
+	const float maxPhysicsStep{ 1.f / 60.f };
+
+	while (remainingTime > 0.f)
+	{
+		float stepTime{ remainingTime };
+
+		if (stepTime > maxPhysicsStep)
+		{
+			stepTime = maxPhysicsStep;
+		}
+
+		if (enemy.bossState == BossState::jumping)
+		{
+			if (enemy.bossVelocityX > 0.f)
+			{
+				enemy.facingRight = true;
+			}
+			else if (enemy.bossVelocityX < 0.f)
+			{
+				enemy.facingRight = false;
+			}
+
+			enemy.position.x +=
+				enemy.bossVelocityX * stepTime;
+
+			ResolveEnemyHorizontalCollision(enemy);
+
+			// Keep the boss inside the room.
+			if (enemy.position.x < 0.f)
+			{
+				enemy.position.x = 0.f;
+				enemy.bossVelocityX = 0.f;
+			}
+			else if (enemy.position.x + enemy.size >
+				g_WindowWidth)
+			{
+				enemy.position.x =
+					g_WindowWidth - enemy.size;
+
+				enemy.bossVelocityX = 0.f;
+			}
+		}
+
+		UpdateEnemyVerticalMovement(enemy, stepTime);
+
+		if (enemy.bossState == BossState::jumping &&
+			enemy.isGrounded)
+		{
+			HandleBossLanding(enemy);
+		}
+
+		remainingTime -= stepTime;
+	}
+}
+
+void HandleBossLanding(Enemy& enemy)
+{
+	if (!enemy.hasAttackHit)
+	{
+		Rectf impactHitbox{ GetEnemyHitbox(enemy) };
+
+		float damage{ enemy.attackDamage };
+
+		if (enemy.bossAttackType == BossAttackType::slam)
+		{
+			impactHitbox.left -= g_BossSlamRange;
+
+			impactHitbox.width +=
+				g_BossSlamRange * 2.f;
+
+			impactHitbox.top =
+				enemy.position.y + enemy.size - 40.f;
+
+			impactHitbox.height = 40.f;
+
+			damage = g_BossSlamDamage;
+		}
+
+		if (IsOverlapping(impactHitbox, GetPlayerHitbox()))
+		{
+			DamagePlayer(damage);
+		}
+
+		enemy.hasAttackHit = true;
+	}
+
+	enemy.bossVelocityX = 0.f;
+	enemy.bossState = BossState::recovery;
+	enemy.bossStateTimer = g_BossRecoveryDuration;
+}
 #pragma endregion
