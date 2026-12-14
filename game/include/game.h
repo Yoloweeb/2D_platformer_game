@@ -42,6 +42,12 @@ enum class CharState {
 	climb
 };
 
+enum class EnemyState {
+	patrol,
+	chase,
+	attack
+};
+
 #pragma endregion
 
 #pragma region myStructs
@@ -55,6 +61,23 @@ struct Sprite {
 	float accumulatedTime;
 	int currentFrame;
 
+};
+
+struct Enemy
+{
+	Point2f position;
+	float currentHealth;
+	float maxHealth;
+	bool isAlive;
+
+	float velocityY;
+	bool isGrounded;
+	bool facingRight;
+
+	EnemyState state;
+	bool isAttacking;
+	float attackTimer;
+	float attackCooldownTimer;
 };
 
 
@@ -105,6 +128,36 @@ const float g_PlayerDrawSize{ 56.f };
 
 const float g_MaxHealth{ 100.f };
 float g_currentHealth{};
+const float g_DamageCooldown{ 1.f };
+float g_DamageTimer{};
+
+// Player combat
+const float g_PlayerAttackDamage{ 25.f };
+const float g_PlayerAttackRange{ 60.f };
+const float g_PlayerAttackDuration{ 0.2f };
+const float g_PlayerAttackCooldown{ 0.5f };
+
+bool g_IsAttacking{};
+float g_AttackTimer{};
+float g_AttackCooldownTimer{};
+bool g_HasAttackHit{};
+
+// Enemy
+const float g_EnemySize{ 56.f };
+const float g_EnemyMaxHealth{ 100.f };
+
+const float g_EnemyGravity{ 1800.f };
+const float g_EnemyMoveSpeed{ 100.f };
+
+Enemy g_TestEnemy{};
+
+const float g_EnemyDetectionRange{ 250.f };
+const float g_EnemyAttackRange{ 60.f };
+const float g_EnemyVerticalRange{ 40.f };
+
+const float g_EnemyAttackDamage{ 20.f };
+const float g_EnemyAttackWindup{ 0.3f };
+const float g_EnemyAttackCooldown{ 1.f };
 
 #pragma endregion
 
@@ -174,4 +227,45 @@ bool IsPlayerOnLadder();
 void CheckCoinPickup();
 void ResolveHorizontalCollision(float moveDirection);
 void ResolveVerticalCollision();
+
+// player health
+void ResetPlayerHealth();
+void DrawHealthBar();
+
+// damage
+void DamagePlayer(float damage);
+void UpdateDamageTimer(float elapsedSec);
+
+// death
+bool IsPlayerDead();
+
+// attack
+void PlayerAttack();
+void UpdatePlayerAttack(float elapsedSec);
+Rectf GetPlayerAttackHitbos();
+void DrawAttackHitbox();
+
+// enemy
+void InitializeEnemy();
+void DrawEnemy();
+void DamageEnemy(Enemy& enemy, float damage);
+Rectf GetEnemyHitbox(const Enemy& enemy);
+bool IsOverlapping(const Rectf& rect1, const Rectf& rect2);
+void UpdateCombat();
+
+void UpdateEnemy(float elapsedSec);
+void UpdateEnemyVerticalMovement(Enemy& enemy, float elapsedSec);
+void ResolveEnemyVerticalCollision(Enemy& enemy);
+void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec);
+void ResolveEnemyHorizontalCollision(Enemy& enemy);
+bool HasGroundAhead(const Enemy& enemy);
+
+void UpdateEnemyState(Enemy& enemy);
+void FacePlayer(Enemy& enemy);
+
+void EnemyAttack(Enemy& enemy);
+void UpdateEnemyAttack(Enemy& enemy, float elapsedSec);
+Rectf GetEnemyAttackHitbox(const Enemy& enemy);
+Rectf GetPlayerHitbox();
+
 #pragma endregion
