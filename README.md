@@ -91,7 +91,7 @@ https://github.com/user-attachments/assets/7d15aa63-1c8d-4421-81db-55dfa3c99778
 
 ## Developers
 
-**Team DAE12**
+**Team**
 
 - Andy Mai
 - Ema Pavlova
