@@ -2452,4 +2452,121 @@ void InitializeBossBehaviour(Enemy& enemy)
 	enemy.bossVelocityX = 0.f;
 	enemy.bossTargetX = enemy.position.x;
 }
+
+void ChooseBossAttack(Enemy& enemy)
+{
+	const int randomAttack{ rand() % 2 };
+
+	if (randomAttack == 0)
+	{
+		enemy.bossAttackType = BossAttackType::jump;
+	}
+	else
+	{
+		enemy.bossAttackType = BossAttackType::slam;
+	}
+
+	enemy.bossTargetX =
+		g_charPos.x + g_PlayerDrawSize / 2.f;
+
+	enemy.bossState = BossState::windup;
+	enemy.bossStateTimer = g_BossWindupDuration;
+
+	enemy.hasAttackHit = false;
+}
+
+void StartBossAttack(Enemy& enemy)
+{
+	enemy.bossState = BossState::jumping;
+	enemy.isGrounded = false;
+	enemy.bossVelocityX = 0.f;
+
+	switch (enemy.bossAttackType)
+	{
+	case BossAttackType::jump:
+	{
+		enemy.velocityY = -g_BossJumpSpeed;
+
+		const float bossCenterX
+		{
+			enemy.position.x + enemy.size / 2.f
+		};
+
+		const float distanceX
+		{
+			enemy.bossTargetX - bossCenterX
+		};
+
+		const float flightTime
+		{
+			2.f * g_BossJumpSpeed / g_EnemyGravity
+		};
+
+		enemy.bossVelocityX = distanceX / flightTime;
+
+		if (enemy.bossVelocityX > g_BossJumpMoveSpeed)
+		{
+			enemy.bossVelocityX = g_BossJumpMoveSpeed;
+		}
+		else if (enemy.bossVelocityX < -g_BossJumpMoveSpeed)
+		{
+			enemy.bossVelocityX = -g_BossJumpMoveSpeed;
+		}
+
+		break;
+	}
+
+	case BossAttackType::slam:
+		enemy.velocityY = -g_BossSlamJumpSpeed;
+		enemy.bossVelocityX = 0.f;
+		break;
+	}
+}
+
+void UpdateBossState(Enemy& enemy, float elapsedSec)
+{
+	switch (enemy.bossState)
+	{
+	case BossState::idle:
+
+		enemy.bossStateTimer -= elapsedSec;
+
+		if (enemy.bossStateTimer <= 0.f &&
+			enemy.isGrounded)
+		{
+			ChooseBossAttack(enemy);
+		}
+
+		break;
+
+	case BossState::windup:
+
+		enemy.bossStateTimer -= elapsedSec;
+
+		if (enemy.bossStateTimer <= 0.f &&
+			enemy.isGrounded)
+		{
+			StartBossAttack(enemy);
+		}
+
+		break;
+
+	case BossState::jumping:
+
+		// Landing is handled by the movement function.
+		break;
+
+	case BossState::recovery:
+
+		enemy.bossStateTimer -= elapsedSec;
+
+		if (enemy.bossStateTimer <= 0.f)
+		{
+			enemy.bossState = BossState::idle;
+			enemy.bossStateTimer = g_BossIdleDuration;
+		}
+
+		break;
+	}
+}
 #pragma endregion
