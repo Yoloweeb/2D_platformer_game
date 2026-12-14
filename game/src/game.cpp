@@ -1551,6 +1551,11 @@ void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position)
 	enemy.animationState = EnemyAnimationState::idle;
 	enemy.currentFrame = 0;
 	enemy.accumulatedTime = 0.f;
+
+	if (enemy.type == EnemyType::slime)
+	{
+		InitializeBossBehaviour(enemy);
+	}
 }
 
 void InitializeRoomEnemies()
@@ -1676,12 +1681,16 @@ void DrawEnemy(const Enemy& enemy)
 
 void DrawEnemies()
 {
-	for (int idx{ 0 }; idx < g_EnemyCount[g_CurrentStage]; ++idx)
+	for (int idx{ 0 };
+		idx < g_EnemyCount[g_CurrentStage];
+		++idx)
 	{
 		const Enemy& enemy
 		{
 			g_RoomEnemies[g_CurrentStage][idx]
 		};
+
+		DrawBossAttackWarning(enemy);
 
 		DrawEnemy(enemy);
 
@@ -2358,24 +2367,14 @@ void DrawEnemyHealthBar(const Enemy& enemy)
 
 void UpdateBoss(Enemy& enemy, float elapsedSec)
 {
-	float remainingTime{ elapsedSec };
-	const float maxPhysicsStep{ 1.f / 60.f };
+	UpdateBossState(enemy, elapsedSec);
 
-	while (remainingTime > 0.f)
-	{
-		float stepTime{ remainingTime };
+	const float previousX{ enemy.position.x };
 
-		if (stepTime > maxPhysicsStep)
-		{
-			stepTime = maxPhysicsStep;
-		}
+	UpdateBossMovement(enemy, elapsedSec);
 
-		UpdateEnemyVerticalMovement(enemy, stepTime);
-
-		remainingTime -= stepTime;
-	}
-
-	enemy.isMoving = false;
+	enemy.isMoving =
+		enemy.position.x != previousX;
 
 	UpdateEnemyAnimation(enemy, elapsedSec);
 }
@@ -2395,17 +2394,18 @@ void DrawBossHealthBar()
 		return;
 	}
 
-	const float barWidth{ 600.f };
-	const float barHeight{ 20.f };
+	const float barWidth{ boss.size };
+	const float barHeight{ 12.f };
+	const float barOffsetY{ 20.f };
 
 	const float barX
 	{
-		(g_WindowWidth - barWidth) / 2.f
+		boss.position.x + (boss.size - barWidth) / 2.f
 	};
 
 	const float barY
 	{
-		g_WindowHeight - 40.f
+		boss.position.y - barOffsetY - barHeight
 	};
 
 	const float healthRatio
@@ -2436,5 +2436,304 @@ void DrawBossHealthBar()
 		barY,
 		barWidth * healthRatio,
 		barHeight);
+}
+
+void InitializeBossBehaviour(Enemy& enemy)
+{
+	enemy.bossState = BossState::idle;
+	enemy.bossAttackType = BossAttackType::jump;
+
+	enemy.bossStateTimer = g_BossIdleDuration;
+	enemy.bossVelocityX = 0.f;
+	enemy.bossTargetX = enemy.position.x;
+}
+
+void ChooseBossAttack(Enemy& enemy)
+{
+	const int randomAttack{ rand() % 2 };
+
+	if (randomAttack == 0)
+	{
+		enemy.bossAttackType = BossAttackType::jump;
+	}
+	else
+	{
+		enemy.bossAttackType = BossAttackType::slam;
+	}
+
+	enemy.bossTargetX =
+		g_charPos.x + g_PlayerDrawSize / 2.f;
+
+	enemy.bossState = BossState::windup;
+	enemy.bossStateTimer = g_BossWindupDuration;
+
+	enemy.hasAttackHit = false;
+}
+
+void StartBossAttack(Enemy& enemy)
+{
+	enemy.bossState = BossState::jumping;
+	enemy.isGrounded = false;
+	enemy.bossVelocityX = 0.f;
+
+	switch (enemy.bossAttackType)
+	{
+	case BossAttackType::jump:
+	{
+		enemy.velocityY = -g_BossJumpSpeed;
+
+		const float bossCenterX
+		{
+			enemy.position.x + enemy.size / 2.f
+		};
+
+		const float distanceX
+		{
+			enemy.bossTargetX - bossCenterX
+		};
+
+		const float flightTime
+		{
+			2.f * g_BossJumpSpeed / g_EnemyGravity
+		};
+
+		enemy.bossVelocityX = distanceX / flightTime;
+
+		if (enemy.bossVelocityX > g_BossJumpMoveSpeed)
+		{
+			enemy.bossVelocityX = g_BossJumpMoveSpeed;
+		}
+		else if (enemy.bossVelocityX < -g_BossJumpMoveSpeed)
+		{
+			enemy.bossVelocityX = -g_BossJumpMoveSpeed;
+		}
+
+		break;
+	}
+
+	case BossAttackType::slam:
+		enemy.velocityY = -g_BossSlamJumpSpeed;
+		enemy.bossVelocityX = 0.f;
+		break;
+	}
+}
+
+void UpdateBossState(Enemy& enemy, float elapsedSec)
+{
+	switch (enemy.bossState)
+	{
+	case BossState::idle:
+
+		enemy.bossStateTimer -= elapsedSec;
+
+		if (enemy.bossStateTimer <= 0.f &&
+			enemy.isGrounded)
+		{
+			ChooseBossAttack(enemy);
+		}
+
+		break;
+
+	case BossState::windup:
+
+		enemy.bossStateTimer -= elapsedSec;
+
+		if (enemy.bossStateTimer <= 0.f &&
+			enemy.isGrounded)
+		{
+			StartBossAttack(enemy);
+		}
+
+		break;
+
+	case BossState::jumping:
+
+		// Landing is handled by the movement function.
+		break;
+
+	case BossState::recovery:
+
+		enemy.bossStateTimer -= elapsedSec;
+
+		if (enemy.bossStateTimer <= 0.f)
+		{
+			enemy.bossState = BossState::idle;
+			enemy.bossStateTimer = g_BossIdleDuration;
+		}
+
+		break;
+	}
+}
+
+void UpdateBossMovement(Enemy& enemy, float elapsedSec)
+{
+	float remainingTime{ elapsedSec };
+	const float maxPhysicsStep{ 1.f / 60.f };
+
+	while (remainingTime > 0.f)
+	{
+		float stepTime{ remainingTime };
+
+		if (stepTime > maxPhysicsStep)
+		{
+			stepTime = maxPhysicsStep;
+		}
+
+		if (enemy.bossState == BossState::jumping)
+		{
+			if (enemy.bossVelocityX > 0.f)
+			{
+				enemy.facingRight = true;
+			}
+			else if (enemy.bossVelocityX < 0.f)
+			{
+				enemy.facingRight = false;
+			}
+
+			enemy.position.x +=
+				enemy.bossVelocityX * stepTime;
+
+			ResolveEnemyHorizontalCollision(enemy);
+
+			// Keep the boss inside the room.
+			if (enemy.position.x < 0.f)
+			{
+				enemy.position.x = 0.f;
+				enemy.bossVelocityX = 0.f;
+			}
+			else if (enemy.position.x + enemy.size >
+				g_WindowWidth)
+			{
+				enemy.position.x =
+					g_WindowWidth - enemy.size;
+
+				enemy.bossVelocityX = 0.f;
+			}
+		}
+
+		UpdateEnemyVerticalMovement(enemy, stepTime);
+
+		if (enemy.bossState == BossState::jumping &&
+			enemy.isGrounded)
+		{
+			HandleBossLanding(enemy);
+		}
+
+		remainingTime -= stepTime;
+	}
+}
+
+void HandleBossLanding(Enemy& enemy)
+{
+	if (!enemy.hasAttackHit)
+	{
+		Rectf impactHitbox{ GetEnemyHitbox(enemy) };
+
+		float damage{ enemy.attackDamage };
+
+		if (enemy.bossAttackType == BossAttackType::slam)
+		{
+			impactHitbox.left -= g_BossSlamRange;
+
+			impactHitbox.width +=
+				g_BossSlamRange * 2.f;
+
+			impactHitbox.top =
+				enemy.position.y + enemy.size - 40.f;
+
+			impactHitbox.height = 40.f;
+
+			damage = g_BossSlamDamage;
+		}
+
+		if (IsOverlapping(impactHitbox, GetPlayerHitbox()))
+		{
+			DamagePlayer(damage);
+		}
+
+		enemy.hasAttackHit = true;
+	}
+
+	enemy.bossVelocityX = 0.f;
+	enemy.bossState = BossState::recovery;
+	enemy.bossStateTimer = g_BossRecoveryDuration;
+}
+
+void DrawBossAttackWarning(const Enemy& enemy)
+{
+	if (enemy.type != EnemyType::slime ||
+		!enemy.isAlive ||
+		enemy.bossState != BossState::windup)
+	{
+		return;
+	}
+
+	const float floorY{ 17.f * tileSize };
+
+	const int flash
+	{
+		static_cast<int>(enemy.bossStateTimer * 10.f)
+	};
+
+	if (flash % 2 == 0)
+	{
+		return;
+	}
+
+	utils::SetColor(1.f, 0.2f, 0.1f, 0.5f);
+
+	switch (enemy.bossAttackType)
+	{
+	case BossAttackType::jump:
+
+		utils::FillRect(
+			enemy.bossTargetX - enemy.size / 2.f,
+			floorY - 8.f,
+			enemy.size,
+			8.f);
+
+		break;
+
+	case BossAttackType::slam:
+
+		utils::FillRect(
+			enemy.position.x - g_BossSlamRange,
+			floorY - 8.f,
+			enemy.size + g_BossSlamRange * 2.f,
+			8.f);
+
+		break;
+	}
+}
+
+void ResetRoomEnemyAttacks()
+{
+	for (int idx{ 0 };
+		idx < g_EnemyCount[g_CurrentStage];
+		++idx)
+	{
+		Enemy& enemy
+		{
+			g_RoomEnemies[g_CurrentStage][idx]
+		};
+
+		enemy.isAttacking = false;
+		enemy.hasAttackHit = false;
+		enemy.attackTimer = 0.f;
+		enemy.attackCooldownTimer = 0.f;
+
+		enemy.state = EnemyState::patrol;
+		enemy.isMoving = false;
+
+		enemy.animationState = EnemyAnimationState::idle;
+		enemy.currentFrame = 0;
+		enemy.accumulatedTime = 0.f;
+
+		if (enemy.type == EnemyType::slime)
+		{
+			InitializeBossBehaviour(enemy);
+			enemy.velocityY = 0.f;
+		}
+	}
 }
 #pragma endregion

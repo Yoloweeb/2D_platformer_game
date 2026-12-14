@@ -76,6 +76,20 @@ enum class EnemyAnimationState
 	attack
 };
 
+enum class BossState
+{
+	idle,
+	windup,
+	jumping,
+	recovery
+};
+
+enum class BossAttackType
+{
+	jump,
+	slam
+};
+
 struct Enemy
 {
 	Point2f position;
@@ -103,6 +117,14 @@ struct Enemy
 	EnemyAnimationState animationState;
 	int currentFrame;
 	float accumulatedTime;
+
+	// Boss behaviour
+	BossState bossState;
+	BossAttackType bossAttackType;
+
+	float bossStateTimer;
+	float bossVelocityX;
+	float bossTargetX;
 };
 
 
@@ -206,6 +228,18 @@ const float g_BossMoveSpeed{ 80.f };
 const float g_BossAttackDamage{ 30.f };
 float g_titleAlpha{ 1.f };
 Color4f g_textColor{ 0.9f, 0.8f, 0.4f, g_titleAlpha };
+
+// Boss attack properties
+const float g_BossIdleDuration{ 0.8f };
+const float g_BossWindupDuration{ 0.7f };
+const float g_BossRecoveryDuration{ 1.5f };
+
+const float g_BossJumpSpeed{ 750.f };
+const float g_BossJumpMoveSpeed{ 400.f };
+
+const float g_BossSlamJumpSpeed{ 950.f };
+const float g_BossSlamRange{ 120.f };
+const float g_BossSlamDamage{ 40.f };
 
 #pragma endregion
 
@@ -335,5 +369,14 @@ void DrawEnemyHealthBar(const Enemy& enemy);
 // boss
 void UpdateBoss(Enemy& enemy, float elapsedSec);
 void DrawBossHealthBar();
+void InitializeBossBehaviour(Enemy& enemy);
+
+void UpdateBossState(Enemy& enemy, float elapsedSec);
+void ChooseBossAttack(Enemy& enemy);
+void StartBossAttack(Enemy& enemy);
+
+void UpdateBossMovement(Enemy& enemy, float elapsedSec);
+void HandleBossLanding(Enemy& enemy);
+void DrawBossAttackWarning(const Enemy& enemy);
 
 #pragma endregion
