@@ -1551,6 +1551,11 @@ void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position)
 	enemy.animationState = EnemyAnimationState::idle;
 	enemy.currentFrame = 0;
 	enemy.accumulatedTime = 0.f;
+
+	if (enemy.type == EnemyType::slime)
+	{
+		InitializeBossBehaviour(enemy);
+	}
 }
 
 void InitializeRoomEnemies()
@@ -2436,5 +2441,15 @@ void DrawBossHealthBar()
 		barY,
 		barWidth * healthRatio,
 		barHeight);
+}
+
+void InitializeBossBehaviour(Enemy& enemy)
+{
+	enemy.bossState = BossState::idle;
+	enemy.bossAttackType = BossAttackType::jump;
+
+	enemy.bossStateTimer = g_BossIdleDuration;
+	enemy.bossVelocityX = 0.f;
+	enemy.bossTargetX = enemy.position.x;
 }
 #pragma endregion
