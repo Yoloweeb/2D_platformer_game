@@ -2394,17 +2394,18 @@ void DrawBossHealthBar()
 		return;
 	}
 
-	const float barWidth{ 600.f };
-	const float barHeight{ 20.f };
+	const float barWidth{ boss.size };
+	const float barHeight{ 12.f };
+	const float barOffsetY{ 20.f };
 
 	const float barX
 	{
-		(g_WindowWidth - barWidth) / 2.f
+		boss.position.x + (boss.size - barWidth) / 2.f
 	};
 
 	const float barY
 	{
-		g_WindowHeight - 40.f
+		boss.position.y - barOffsetY - barHeight
 	};
 
 	const float healthRatio
