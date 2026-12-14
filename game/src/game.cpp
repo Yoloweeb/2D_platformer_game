@@ -1681,12 +1681,16 @@ void DrawEnemy(const Enemy& enemy)
 
 void DrawEnemies()
 {
-	for (int idx{ 0 }; idx < g_EnemyCount[g_CurrentStage]; ++idx)
+	for (int idx{ 0 };
+		idx < g_EnemyCount[g_CurrentStage];
+		++idx)
 	{
 		const Enemy& enemy
 		{
 			g_RoomEnemies[g_CurrentStage][idx]
 		};
+
+		DrawBossAttackWarning(enemy);
 
 		DrawEnemy(enemy);
 
@@ -2698,6 +2702,37 @@ void DrawBossAttackWarning(const Enemy& enemy)
 			8.f);
 
 		break;
+	}
+}
+
+void ResetRoomEnemyAttacks()
+{
+	for (int idx{ 0 };
+		idx < g_EnemyCount[g_CurrentStage];
+		++idx)
+	{
+		Enemy& enemy
+		{
+			g_RoomEnemies[g_CurrentStage][idx]
+		};
+
+		enemy.isAttacking = false;
+		enemy.hasAttackHit = false;
+		enemy.attackTimer = 0.f;
+		enemy.attackCooldownTimer = 0.f;
+
+		enemy.state = EnemyState::patrol;
+		enemy.isMoving = false;
+
+		enemy.animationState = EnemyAnimationState::idle;
+		enemy.currentFrame = 0;
+		enemy.accumulatedTime = 0.f;
+
+		if (enemy.type == EnemyType::slime)
+		{
+			InitializeBossBehaviour(enemy);
+			enemy.velocityY = 0.f;
+		}
 	}
 }
 #pragma endregion
