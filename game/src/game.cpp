@@ -167,7 +167,7 @@ void Draw()
 {
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
-	DrawEnemy();
+	DrawEnemies();
 	DrawAction(g_characterState, g_charPos, 7);
 	DrawCoinScore(g_CoinScore);
 	DrawAttackHitbox();
@@ -177,7 +177,6 @@ void Draw()
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
-	UpdateEnemy(elapsedSec);
 	if (IsPlayerDead())
 	{
 		return;
@@ -188,10 +187,16 @@ void Update(float elapsedSec)
 	const float moveDirection{ GetMoveDirection() };
 
 	UpdatePlayerMovement(elapsedSec, moveDirection);
+	UpdateEnemies(elapsedSec);
+
+	if (IsPlayerDead())
+	{
+		return;
+	}
+
 	CheckCoinPickup();
 	UpdateCombat();
 	UpdatePlayerAttack(elapsedSec);
-
 	UpdateRoomTransition();
 	UpdatePlayerAnimation(elapsedSec, GetMoveDirection());
 	UpdateFrame(g_Coin, elapsedSec);
@@ -236,12 +241,6 @@ void OnKeyDownEvent(SDL_Keycode key)
 	case SDLK_SPACE:
 	case SDLK_UP:
 		g_JumpRequested = true;
-		break;
-	case SDLK_h:
-		DamagePlayer(20.f);
-		break;
-	case SDLK_k:
-		DamageEnemy(g_TestEnemy, g_PlayerAttackDamage);
 		break;
 	default:
 		break;
@@ -353,11 +352,8 @@ void StartNewRun()
 	g_MoveLeft = false;
 	g_MoveRight = false;
 	g_ClimbHeld = false;
-	g_IsAttacking = false;
-	g_AttackTimer = 0.f;
-	g_AttackCooldownTimer = 0.f;
-	g_HasAttackHit = false;
-	InitializeEnemy();
+	ResetPlayerAttack();
+	InitializeRoomEnemies();
 	ResetPlayerHealth();
 	LoadCurrentRoom(false);
 	std::cout << "A/D or arrows: move | Space/Up: jump | W by a wall: climb in Rooms 1 and 2 | R: restart\n";
@@ -407,6 +403,7 @@ void LoadCurrentRoom(bool spawnAtExit)
 	}
 
 	SpawnPlayerInRoom(spawnAtExit);
+	ResetPlayerAttack();
 }
 
 void SpawnPlayerInRoom(bool spawnAtExit)
@@ -609,16 +606,16 @@ void LoadTextures()
 
 	// enemie textures 
 	LoadSpriteTextures(g_ShroomRun,
-		"./enemy_sprite/shroom_Run.png", 
-		"./enemy_sprite/shroom_RunL.png");
+		"./enemy_sprites/shroom_Run.png", 
+		"./enemy_sprites/shroom_RunL.png");
 
 	LoadSpriteTextures(g_ShroomIdle,
-		"./enemy_sprite/shroom_Idle.png", 
-		"./enemy_sprite/shroom_IdleL.png");
+		"./enemy_sprites/shroom_Idle.png", 
+		"./enemy_sprites/shroom_IdleL.png");
 
 	LoadSpriteTextures(g_ShroomAttack,
-		"./enemy_sprite/shroom_Attack.png", 
-		"./enemy_sprite/shroom_AttackL.png");
+		"./enemy_sprites/shroom_Attack.png", 
+		"./enemy_sprites/shroom_AttackL.png");
 
 	// terain detail textures
 	utils::TextureFromFile("./terainTiles/ladder_tile.png", g_ladderTexture);
@@ -1459,31 +1456,113 @@ void DrawAttackHitbox() {
 		hitbox.width, hitbox.height);
 }
 
-void InitializeEnemy()
+void InitializeEnemy(Enemy& enemy, Point2f position)
 {
-	g_TestEnemy.position = Point2f{ 600.f, 500.f };
-	g_TestEnemy.maxHealth = g_EnemyMaxHealth;
-	g_TestEnemy.currentHealth = g_TestEnemy.maxHealth;
-	g_TestEnemy.isAlive = true;
+	enemy.position = position;
 
-	g_TestEnemy.velocityY = 0.f;
-	g_TestEnemy.isGrounded = false;
-	g_TestEnemy.facingRight = true;
-	g_TestEnemy.state = EnemyState::patrol;
+	enemy.maxHealth = g_EnemyMaxHealth;
+	enemy.currentHealth = enemy.maxHealth;
+	enemy.isAlive = true;
 
-	g_TestEnemy.isAttacking = false;
-	g_TestEnemy.attackTimer = 0.f;
-	g_TestEnemy.attackCooldownTimer = 0.f;
+	enemy.velocityY = 0.f;
+	enemy.isGrounded = false;
+	enemy.facingRight = true;
+
+	enemy.state = EnemyState::patrol;
+
+	enemy.isAttacking = false;
+	enemy.hasAttackHit = false;
+	enemy.attackTimer = 0.f;
+	enemy.attackCooldownTimer = 0.f;
 }
 
-void DrawEnemy()
+void InitializeRoomEnemies()
 {
-	if (!g_TestEnemy.isAlive)
+	for (int stage{ 0 }; stage < g_RoomCount; ++stage)
+	{
+		g_EnemyCount[stage] = 0;
+
+		for (int idx{ 0 }; idx < g_MaxEnemiesPerRoom; ++idx)
+		{
+			g_RoomEnemies[stage][idx] = Enemy{};
+		}
+
+		switch (g_RoomRoute[stage])
+		{
+		case RoomId::start:
+			break;
+
+		case RoomId::room1_1:
+
+			g_EnemyCount[stage] = 2;
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][0],
+				Point2f{ 160.f, 144.f });
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][1],
+				Point2f{ 720.f, 624.f });
+
+			break;
+
+		case RoomId::room1_2:
+
+			g_EnemyCount[stage] = 2;
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][0],
+				Point2f{ 400.f, 144.f });
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][1],
+				Point2f{ 360.f, 384.f });
+
+			break;
+
+		case RoomId::room2_1:
+
+			g_EnemyCount[stage] = 2;
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][0],
+				Point2f{ 200.f, 624.f });
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][1],
+				Point2f{ 640.f, 624.f });
+
+			break;
+
+		case RoomId::room2_2:
+
+			g_EnemyCount[stage] = 2;
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][0],
+				Point2f{ 520.f, 624.f });
+
+			InitializeEnemy(
+				g_RoomEnemies[stage][1],
+				Point2f{ 920.f, 624.f });
+
+			break;
+
+		case RoomId::boss:
+			// Giant slime will be initialized separately.
+			break;
+		}
+	}
+}
+
+void DrawEnemy(const Enemy& enemy)
+{
+	if (!enemy.isAlive)
 	{
 		return;
 	}
 
-	switch (g_TestEnemy.state)
+	switch (enemy.state)
 	{
 	case EnemyState::patrol:
 		utils::SetColor(0.6f, 0.2f, 0.7f);
@@ -1498,15 +1577,24 @@ void DrawEnemy()
 		break;
 	}
 
-	if (g_TestEnemy.isAttacking)
+	if (enemy.isAttacking)
 	{
 		utils::SetColor(1.f, 1.f, 0.f);
 	}
 
-	utils::FillRect(g_TestEnemy.position.x,
-		g_TestEnemy.position.y,
+	utils::FillRect(
+		enemy.position.x,
+		enemy.position.y,
 		g_EnemySize,
 		g_EnemySize);
+}
+
+void DrawEnemies()
+{
+	for (int idx{ 0 }; idx < g_EnemyCount[g_CurrentStage]; ++idx)
+	{
+		DrawEnemy(g_RoomEnemies[g_CurrentStage][idx]);
+	}
 }
 
 void DamageEnemy(Enemy& enemy, float damage)
@@ -1546,23 +1634,39 @@ bool IsOverlapping(const Rectf& rect1, const Rectf& rect2)
 		rect1.top + rect1.height > rect2.top;
 }
 
-void UpdateCombat() {
-	if (!g_IsAttacking || g_HasAttackHit ||
-		!g_TestEnemy.isAlive || IsPlayerDead())
+void UpdateCombat()
+{
+	if (!g_IsAttacking ||
+		g_HasAttackHit ||
+		IsPlayerDead())
 	{
 		return;
 	}
 
 	const Rectf attackHitbox{ GetPlayerAttackHitbox() };
-	const Rectf enemyHitbox{ GetEnemyHitbox(g_TestEnemy) };
 
-	if (IsOverlapping(attackHitbox, enemyHitbox))
+	for (int idx{ 0 }; idx < g_EnemyCount[g_CurrentStage]; ++idx)
 	{
-		DamageEnemy(g_TestEnemy, g_PlayerAttackDamage);
-		g_HasAttackHit = true;
+		Enemy& enemy{ g_RoomEnemies[g_CurrentStage][idx] };
 
-		std::cout << "Enemy HP: "
-			<< g_TestEnemy.currentHealth << '\n';
+		if (!enemy.isAlive)
+		{
+			continue;
+		}
+
+		const Rectf enemyHitbox{ GetEnemyHitbox(enemy) };
+
+		if (IsOverlapping(attackHitbox, enemyHitbox))
+		{
+			DamageEnemy(enemy, g_PlayerAttackDamage);
+
+			g_HasAttackHit = true;
+
+			std::cout << "Enemy HP: "
+				<< enemy.currentHealth << '\n';
+
+			return;
+		}
 	}
 }
 
@@ -1574,15 +1678,15 @@ void UpdateEnemyVerticalMovement(Enemy& enemy, float elapsedSec)
 	ResolveEnemyVerticalCollision(enemy);
 }
 
-void UpdateEnemy(float elapsedSec)
+void UpdateEnemy(Enemy& enemy, float elapsedSec)
 {
-	if (!g_TestEnemy.isAlive)
+	if (!enemy.isAlive || IsPlayerDead())
 	{
 		return;
 	}
 
-	UpdateEnemyState(g_TestEnemy);
-	UpdateEnemyAttack(g_TestEnemy, elapsedSec);
+	UpdateEnemyState(enemy);
+	UpdateEnemyAttack(enemy, elapsedSec);
 
 	float remainingTime{ elapsedSec };
 	const float maxPhysicsStep{ 1.f / 60.f };
@@ -1596,10 +1700,20 @@ void UpdateEnemy(float elapsedSec)
 			stepTime = maxPhysicsStep;
 		}
 
-		UpdateEnemyHorizontalMovement(g_TestEnemy, stepTime);
-		UpdateEnemyVerticalMovement(g_TestEnemy, stepTime);
+		UpdateEnemyHorizontalMovement(enemy, stepTime);
+		UpdateEnemyVerticalMovement(enemy, stepTime);
 
 		remainingTime -= stepTime;
+	}
+}
+
+void UpdateEnemies(float elapsedSec)
+{
+	for (int idx{ 0 }; idx < g_EnemyCount[g_CurrentStage]; ++idx)
+	{
+		UpdateEnemy(
+			g_RoomEnemies[g_CurrentStage][idx],
+			elapsedSec);
 	}
 }
 
@@ -1905,5 +2019,13 @@ void UpdateEnemyAttack(Enemy& enemy, float elapsedSec) {
 	{
 		EnemyAttack(enemy);
 	}
+}
+
+void ResetPlayerAttack()
+{
+	g_IsAttacking = false;
+	g_AttackTimer = 0.f;
+	g_AttackCooldownTimer = 0.f;
+	g_HasAttackHit = false;
 }
 #pragma endregion
