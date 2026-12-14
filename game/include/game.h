@@ -4,7 +4,7 @@
 
 #pragma region gameInformation
 
-std::string g_WindowTitle{ "DAE12 Mai Andy, Pavlova Ema - platformer" };
+std::string g_WindowTitle{ "DAE12 Mai Andy, Pavlova Ema - Albert's wild adventure" }; 
 float g_WindowWidth{ 1280.f };
 float g_WindowHeight{ 720.f };
 
@@ -108,6 +108,12 @@ Sprite g_CharacterRun{};
 Sprite g_CharacterClimb{};
 Sprite g_CharacterJump{};
 Sprite g_Coin{};
+// boss sprite
+Sprite g_Slime{};
+// enemy sprite
+Sprite g_ShroomIdle{};
+Sprite g_ShroomRun{};
+Sprite g_ShroomAttack{};
 
 bool g_MoveLeft{};
 bool g_MoveRight{};
