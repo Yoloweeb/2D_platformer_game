@@ -1406,6 +1406,11 @@ void ResolveEnemyVerticalCollision(Enemy& enemy) {
 
 void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec)
 {
+	if (enemy.isAttacking)
+	{
+		return;
+	}
+
 	if (!enemy.isGrounded)
 	{
 		return;
