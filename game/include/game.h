@@ -186,4 +186,8 @@ void UpdateDamageTimer(float elapsedSec);
 // death
 bool IsPlayerDead();
 
+// attack
+void PlayerAttack();
+void UpdatePlayerAttack(float elapsedSec);
+
 #pragma endregion

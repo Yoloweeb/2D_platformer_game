@@ -267,6 +267,14 @@ void OnMouseMotionEvent(const SDL_MouseMotionEvent& e)
 // Called once when a mouse button is pressed.
 void OnMouseDownEvent(const SDL_MouseButtonEvent& e)
 {
+	switch (e.type)
+	{
+	case SDL_MOUSEBUTTONDOWN:
+		PlayerAttack();
+		break;
+	default:
+		break;
+	}
 }
 
 // Called once when a mouse button is released.
@@ -330,6 +338,9 @@ void StartNewRun()
 	g_MoveLeft = false;
 	g_MoveRight = false;
 	g_ClimbHeld = false;
+	g_IsAttacking = false;
+	g_AttackTimer = 0.f;
+	g_AttackCooldownTimer = 0.f;
 	ResetPlayerHealth();
 	LoadCurrentRoom(false);
 	std::cout << "A/D or arrows: move | Space/Up: jump | W by a wall: climb in Rooms 1 and 2 | R: restart\n";
@@ -1137,6 +1148,22 @@ void UpdateDamageTimer(float elapsedSec)
 bool IsPlayerDead() {
 	return g_currentHealth <= 0.f;
 }
+
+void PlayerAttack() {
+	if (IsPlayerDead() || g_IsAttacking ||
+		g_AttackCooldownTimer > 0.f)
+	{
+		return;
+	}
+
+	g_IsAttacking = true;
+	g_AttackTimer = g_PlayerAttackDuration;
+	g_AttackCooldownTimer = g_PlayerAttackCooldown;
+
+	std::cout << "Player attacked!\n";
+}
+
+
 
 
 #pragma endregion
