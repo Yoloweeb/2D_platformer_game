@@ -2195,12 +2195,19 @@ void DrawEnemySprite(const Enemy& enemy, const Sprite& sprite)
 		frameHeight
 	};
 
+	float drawSize{ enemy.size };
+
+	if (enemy.type == EnemyType::mushroom)
+	{
+		drawSize *= g_MushroomVisualScale;
+	}
+
 	const Rectf dstRect
 	{
-		enemy.position.x,
-		enemy.position.y,
-		enemy.size,
-		enemy.size
+		enemy.position.x - (drawSize - enemy.size) / 2.f,
+		enemy.position.y - (drawSize - enemy.size),
+		drawSize,
+		drawSize
 	};
 
 	if (enemy.facingRight || sprite.leftTexture.id == 0)
