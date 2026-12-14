@@ -330,5 +330,10 @@ void UpdateEnemyAnimationState(Enemy& enemy);
 void UpdateEnemyAnimation(Enemy& enemy, float elapsedSec);
 void UpdateEnemyFrame(Enemy& enemy, const Sprite& sprite, float elapsedSec);
 void DrawEnemySprite(const Enemy& enemy, const Sprite& sprite);
+void DrawEnemyHealthBar(const Enemy& enemy);
+
+// boss
+void UpdateBoss(Enemy& enemy, float elapsedSec);
+void DrawBossHealthBar();
 
 #pragma endregion
