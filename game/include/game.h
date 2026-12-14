@@ -19,7 +19,9 @@ enum class TileType {
 	playerSpawn,
 	empty,
 	spikes,
-	ladder
+	ladder,
+	dirt,
+	coin
 };
 
 enum class RoomId
@@ -91,16 +93,19 @@ TileType** g_pTileMap{};
 
 // One fixed start, one random room from each pair, and the fixed boss arena.
 const int g_RoomCount{ 4 };
+int g_CoinScore{};
 RoomId g_RoomRoute[g_RoomCount]{};
 int g_CurrentStage{};
 const int nrTiles{ 9 };
-utils::Texture g_arrTileTextures[nrTiles]{};
+utils::Texture g_arrGrassTileTextures[nrTiles]{};
+utils::Texture g_arrDirtTileTextures[nrTiles]{};
 utils::Texture g_ladderTexture{};
 CharState g_characterState{};
 Sprite g_CharacterIdle{};
 Sprite g_CharacterRun{};
 Sprite g_CharacterClimb{};
 Sprite g_CharacterJump{};
+Sprite g_Coin{};
 
 bool g_MoveLeft{};
 bool g_MoveRight{};
@@ -110,8 +115,10 @@ bool g_FacingRight{ true };
 bool g_ClimbHeld{};
 bool g_RestartHeld{};
 bool g_IsClimbing{};
+bool g_TookCoin{};
 
 Point2f g_charPos{};
+Point2f g_CoinFollowPos{};
 float g_PlayerVelocityY{};
 const float g_PlayerMoveSpeed{ 250.f };
 const float g_PlayerGravity{ 1800.f };
@@ -194,6 +201,8 @@ void UpdateRoomTransition();
 
 void DrawTileMap();
 void DrawTile(TileType tileType, Point2f coord, int row, int col);
+void DrawCoin(Rectf& dstRect);
+void DrawCoinScore(int nrCoins);
 
 // animations
 void DrawAction(CharState state, Point2f position, int scaler);
@@ -210,10 +219,12 @@ void HandlePlayerJump();
 int GetClimbWallDirection();
 bool UpdatePlayerClimb(float stepTime);
 void UpdatePlayerAnimation(float elapsedSec, float moveDirection);
+void UpdateCoinPosition(float elapsedSec);
 
 bool IsSolidTile(int row, int col);
 bool IsLadder(int row, int col);
 bool IsPlayerOnLadder();
+void CheckCoinPickup();
 void ResolveHorizontalCollision(float moveDirection);
 void ResolveVerticalCollision();
 

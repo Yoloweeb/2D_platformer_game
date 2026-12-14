@@ -14,11 +14,13 @@ const TileType W = TileType::wall;
 const TileType I = TileType::playerSpawn;
 const TileType X = TileType::exit;
 const TileType L = TileType::ladder;
+const TileType D = TileType::dirt;
+const TileType C = TileType::coin;
 
 const TileType g_StartRoom[g_GridHeight][g_GridWidth]{
 	//  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
 	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E }, // Row 0
-	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E }, // Row 1
+	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, C, E, E, E, E, E }, // Row 1
 	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F }, // Row 2
 	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F, F, W, W, W }, // Row 3
 	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, W, W, W, W, W, W, W, W, W, W, W }, // Row 4
@@ -30,7 +32,7 @@ const TileType g_StartRoom[g_GridHeight][g_GridWidth]{
 	{  W, W, W, W, W, W, W, F, F, F, E, E, E, E, E, E, E, E, E, E, E, F, W, W, F, F, F, W, W, W, F, F }, // Row 10
 	{  W, W, W, W, W, W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, F, F, F, E, E, E, F, F, F, E, X }, // Row 11
 	{  W, W, W, W, W, W, W, W, W, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, X }, // Row 12
-	{  W, W, W, W, W, W, W, W, W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, X }, // Row 13
+	{  W, W, W, W, W, W, W, W, W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, C, E, E, E, C, E, E, X }, // Row 13
 	{  W, W, W, W, W, W, W, W, W, W, W, W, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, X }, // Row 14
 	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F }, // Row 15
 	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 16
@@ -45,13 +47,13 @@ const TileType g_Room1_1[g_GridHeight][g_GridWidth]{
 	{ I, E, E, E, E, E, E, E, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 3
 	{ I, E, E, E, E, E, E, E, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 4
 	{ F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 5
-	{ W, W, W, W, W, W, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, L, F, F, F, F, E, E, E, E, F }, // Row 6
-	{ W, W, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, L, F, W, W, F, E, E, E, E, F }, // Row 7
-	{ W, F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, L, F, W, W, F, E, E, E, E, F }, // Row 8
-	{ F, E, E, E, E, E, F, F, F, F, F, E, E, E, E, F, F, E, E, E, E, F, F, F, W, W, F, F, F, E, E, F}, // Row 9
-	{ F, E, E, E, E, E, F, F, F, F, F, E, E, E, E, F, F, E, E, E, E, F, F, F, F, F, F, F, F, E, E, F }, // Row 10
-	{ F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, F }, // Row 11
-	{ X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, F }, // Row 12
+	{ W, W, W, W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, L, D, D, D, D, E, E, E, E, F }, // Row 6
+	{ W, W, F, F, F, F, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, L, D, W, W, D, E, C, E, E, F }, // Row 7
+	{ W, F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, L, D, W, W, D, E, E, E, E, F }, // Row 8
+	{ F, E, E, E, E, E, F, F, F, F, F, E, E, E, E, D, D, E, E, E, E, D, D, W, W, W, W, D, D, E, E, F}, // Row 9
+	{ F, E, E, E, E, E, F, F, F, F, F, E, E, E, E, D, D, E, E, E, E, D, D, D, D, D, D, D, D, E, E, F }, // Row 10
+	{ F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, D, D, D, D, D, D, D, E, E, E, E, E, E, E, E, E, F }, // Row 11
+	{ X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, D, D, D, D, D, D, D, E, E, E, E, E, E, E, E, E, F }, // Row 12
 	{ X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 13
 	{ X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 14
 	{ X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 15
@@ -70,10 +72,10 @@ const TileType g_Room1_2[g_GridHeight][g_GridWidth]{
 	{ W, W, W, W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, F, W, W, W, W, W }, // Row 6
 	{ W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W }, // Row 7
 	{ W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W }, // Row 8 - small ledge for backtracking
-	{ W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W }, // Row 9
-	{ W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, E, E, E, F, W, W, W, W }, // Row 10
-	{ F, W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, F, W, W, W, W }, // Row 11
-	{ X, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, F, W, W, W, W }, // Row 12
+	{ W, F, E, E, E, C, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W }, // Row 9
+	{ W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, D, D, E, E, E, F, W, W, W, W }, // Row 10
+	{ F, W, D, D, D, D, D, D, D, D, D, D, D, D, D, D, D, D, D, E, E, E, E, E, E, E, E, F, W, W, W, W }, // Row 11
+	{ X, D, D, D, D, D, D, D, D, D, D, D, D, D, D, D, D, D, D, E, E, E, E, E, E, E, E, F, W, W, W, W }, // Row 12
 	{ X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, W, W, W, W, W }, // Row 13
 	{ X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W }, // Row 14
 	{ X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W }, // Row 15
@@ -86,7 +88,7 @@ const TileType g_Room2_1[g_GridHeight][g_GridWidth]{
 	{ W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W }, // Row 0
 	{ F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 1
 	{ F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 2
-	{ F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 3
+	{ F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, C, E, F }, // Row 3
 	{ F, E, E, E, E, E, E, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 4
 	{ F, E, E, E, E, E, E, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F }, // Row 5
 	{ F, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, F, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W }, // Row 6
@@ -108,9 +110,9 @@ const TileType g_Room2_2[g_GridHeight][g_GridWidth]{
 	{ W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W, W, W, W, W, W }, // Row 0
 	{ F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W }, // Row 1
 	{ F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 2
-	{ F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W }, // Row 3
+	{ F, E, E, E, E, C, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W }, // Row 3
 	{ F, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F, F, F, F, L, E, E, E, E, E, E, E, E, E, F, W }, // Row 4
-	{ F, E, E, E, F, F, F, E, E, E, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F, W }, // Row 5
+	{ F, E, E, E, F, F, F, E, E, E, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, C, E, E, E, F, W }, // Row 5
 	{ F, E, E, E, F, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 6
 	{ F, E, E, E, F, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, E, E, E, F }, // Row 7
 	{ F, E, E, E, F, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, E, E, E, F }, // Row 8
@@ -167,6 +169,7 @@ void Draw()
 	DrawTileMap();
 	DrawEnemy();
 	DrawAction(g_characterState, g_charPos, 7);
+	DrawCoinScore(g_CoinScore);
 	DrawAttackHitbox();
 	DrawHealthBar();
 }
@@ -185,11 +188,13 @@ void Update(float elapsedSec)
 	const float moveDirection{ GetMoveDirection() };
 
 	UpdatePlayerMovement(elapsedSec, moveDirection);
+	CheckCoinPickup();
 	UpdateCombat();
 	UpdatePlayerAttack(elapsedSec);
 
 	UpdateRoomTransition();
 	UpdatePlayerAnimation(elapsedSec, GetMoveDirection());
+	UpdateFrame(g_Coin, elapsedSec);
 }
 
 // Delete textures and free other resources here.
@@ -343,6 +348,7 @@ void GenerateRoomRoute()
 void StartNewRun()
 {
 	GenerateRoomRoute();
+	g_CoinScore = 0;
 	g_CurrentStage = 0;
 	g_MoveLeft = false;
 	g_MoveRight = false;
@@ -517,6 +523,13 @@ void InitalizeSprites()
 	g_CharacterClimb.frameTime = 0.15f;
 	g_CharacterClimb.accumulatedTime = 0.f;
 	g_CharacterClimb.currentFrame = 0;
+
+	// coin sprite
+	g_Coin.cols = 4;
+	g_Coin.frames = 4;
+	g_Coin.frameTime = 0.15f;
+	g_Coin.accumulatedTime = 0.f;
+	g_Coin.currentFrame = 0;
 }
 
 void LoadSpriteTextures(Sprite& sprite, const std::string& rightFilePath, const std::string& leftFilePath)
@@ -535,11 +548,18 @@ void LoadTextures()
 	// Load the nine existing terrain textures.
 	for (int idx{ 0 }; idx < nrTiles; ++idx)
 	{
-		std::string tileFilePath{ "./grassTiles/tile_000" + std::to_string(idx + 1) + ".png" };
-		bool isLoaded{ utils::TextureFromFile(tileFilePath, g_arrTileTextures[idx]) };
+		std::string grassTileFilePath{ "./grassTiles/tile_000" + std::to_string(idx + 1) + ".png" };
+		std::string dirtTileFilePath{ "./dirtTiles/tile_000" + std::to_string(idx + 1) + ".png" };
+		bool isLoaded{ utils::TextureFromFile(grassTileFilePath, g_arrGrassTileTextures[idx]) };
 		if (!isLoaded)
 		{
-			std::cout << "Error loading texture: " << tileFilePath << '\n';
+			std::cout << "Error loading texture: " << grassTileFilePath << '\n';
+		}
+
+		isLoaded =  utils::TextureFromFile(dirtTileFilePath, g_arrDirtTileTextures[idx]);
+		if (!isLoaded)
+		{
+			std::cout << "Error loading texture: " << grassTileFilePath << '\n';
 		}
 	}
 
@@ -562,6 +582,7 @@ void LoadTextures()
 
 	// terain detail textures
 	utils::TextureFromFile("./terainTiles/ladder_tile.png", g_ladderTexture);
+	utils::TextureFromFile("./terainTiles/coin_sprite.png", g_Coin.texture);
 }
 
 void FreeSpriteTextures(Sprite& sprite)
@@ -574,7 +595,8 @@ void FreeTextures()
 {
 	for (int idx{ 0 }; idx < nrTiles; ++idx)
 	{
-		utils::DeleteTexture(g_arrTileTextures[idx]);
+		utils::DeleteTexture(g_arrGrassTileTextures[idx]);
+		utils::DeleteTexture(g_arrDirtTileTextures[idx]);
 	}
 
 	FreeSpriteTextures(g_CharacterIdle);
@@ -582,6 +604,7 @@ void FreeTextures()
 	FreeSpriteTextures(g_CharacterJump);
 	FreeSpriteTextures(g_CharacterClimb);
 	utils::DeleteTexture(g_ladderTexture);
+	utils::DeleteTexture(g_Coin.texture);
 }
 
 void DrawTileMap()
@@ -609,7 +632,7 @@ void DrawTile(TileType currentTile, Point2f coord, int row, int col)
 	};
 	Rectf srcRect{
 		0, 0,
-		g_arrTileTextures[0].width, g_arrTileTextures[0].width
+		g_arrGrassTileTextures[0].width, g_arrGrassTileTextures[0].width
 	};
 
 	TileType tileAbove{ currentTile };
@@ -658,64 +681,119 @@ void DrawTile(TileType currentTile, Point2f coord, int row, int col)
 
 	case TileType::floor:
 
-		utils::DrawTexture(g_arrTileTextures[4], dstRect, srcRect);
+		utils::DrawTexture(g_arrGrassTileTextures[4], dstRect, srcRect);
 
 		// horizontal floor tiles
 		if ((currentTile == tileLeft || tileLeft == TileType::wall) && 
 			(currentTile == tileRight || tileRight == TileType::wall) && 
 			(tileAbove == TileType::empty || tileAbove == TileType::ladder))
 		{
-			utils::DrawTexture(g_arrTileTextures[1], dstRect, srcRect);
+			utils::DrawTexture(g_arrGrassTileTextures[1], dstRect, srcRect);
 		}
 		if ((currentTile == tileLeft || tileLeft == TileType::wall) &&
 			(currentTile == tileRight || tileRight == TileType::wall) && 
 			(tileBellow == TileType::empty || tileBellow == TileType::ladder))
 		{
-			utils::DrawTexture(g_arrTileTextures[7], dstRect, srcRect);
+			utils::DrawTexture(g_arrGrassTileTextures[7], dstRect, srcRect);
 		}
 
 		//vert tiles
 		if ((currentTile == tileAbove || tileAbove == TileType::wall ) && (currentTile == tileBellow || tileBellow == TileType::wall) &&
 			(tileRight == TileType::wall || tileRight == TileType::floor)) //left vert tile
 		{
-			utils::DrawTexture(g_arrTileTextures[3], dstRect, srcRect);
+			utils::DrawTexture(g_arrGrassTileTextures[3], dstRect, srcRect);
 		}
 		if ((currentTile == tileAbove || tileAbove == TileType::wall) && (currentTile == tileBellow || tileBellow == TileType::wall) &&
 			(tileLeft == TileType::wall || tileLeft == TileType::floor))
 		{
-			utils::DrawTexture(g_arrTileTextures[5], dstRect, srcRect);
+			utils::DrawTexture(g_arrGrassTileTextures[5], dstRect, srcRect);
 		}
 
 		// corner tiles
 		if (tileAbove == TileType::empty &&
 			(tileLeft == TileType::empty || tileLeft == TileType::ladder))
 		{
-			utils::DrawTexture(g_arrTileTextures[0], dstRect, srcRect);
+			utils::DrawTexture(g_arrGrassTileTextures[0], dstRect, srcRect);
 		}
 		if (tileAbove == TileType::empty && 
 			(tileRight == TileType::empty || tileRight == TileType::ladder))
 		{
-			utils::DrawTexture(g_arrTileTextures[2], dstRect, srcRect);
+			utils::DrawTexture(g_arrGrassTileTextures[2], dstRect, srcRect);
 		}
 		if (tileBellow == TileType::empty &&
 			(tileLeft == TileType::empty || tileLeft == TileType::ladder))
 		{
-			utils::DrawTexture(g_arrTileTextures[6], dstRect, srcRect);
+			utils::DrawTexture(g_arrGrassTileTextures[6], dstRect, srcRect);
 		}
 		if (tileBellow == TileType::empty && 
 			(tileRight == TileType::empty || tileRight == TileType::ladder))
 		{
-			utils::DrawTexture(g_arrTileTextures[8], dstRect, srcRect);
+			utils::DrawTexture(g_arrGrassTileTextures[8], dstRect, srcRect);
+		}
+		break;
+
+	case TileType::dirt:
+		utils::DrawTexture(g_arrDirtTileTextures[4], dstRect, srcRect);
+
+		// horizontal dirt tiles
+		if ((currentTile == tileLeft || tileLeft == TileType::wall) &&
+			(currentTile == tileRight || tileRight == TileType::wall) &&
+			(tileAbove == TileType::empty || tileAbove == TileType::ladder))
+		{
+			utils::DrawTexture(g_arrDirtTileTextures[1], dstRect, srcRect);
+		}
+		if ((currentTile == tileLeft || tileLeft == TileType::wall) &&
+			(currentTile == tileRight || tileRight == TileType::wall) &&
+			(tileBellow == TileType::empty || tileBellow == TileType::ladder))
+		{
+			utils::DrawTexture(g_arrDirtTileTextures[7], dstRect, srcRect);
+		}
+
+		//vert tiles
+		if ((currentTile == tileAbove || tileAbove == TileType::wall) && (currentTile == tileBellow || tileBellow == TileType::wall) &&
+			(tileRight == TileType::wall || tileRight == TileType::dirt)) //left vert tile
+		{
+			utils::DrawTexture(g_arrDirtTileTextures[3], dstRect, srcRect);
+		}
+		if ((currentTile == tileAbove || tileAbove == TileType::wall) && (currentTile == tileBellow || tileBellow == TileType::wall) &&
+			(tileLeft == TileType::wall || tileLeft == TileType::dirt))
+		{
+			utils::DrawTexture(g_arrDirtTileTextures[5], dstRect, srcRect);
+		}
+
+		// corner tiles
+		if (tileAbove == TileType::empty &&
+			(tileLeft == TileType::empty || tileLeft == TileType::ladder))
+		{
+			utils::DrawTexture(g_arrDirtTileTextures[0], dstRect, srcRect);
+		}
+		if (tileAbove == TileType::empty &&
+			(tileRight == TileType::empty || tileRight == TileType::ladder))
+		{
+			utils::DrawTexture(g_arrDirtTileTextures[2], dstRect, srcRect);
+		}
+		if (tileBellow == TileType::empty &&
+			(tileLeft == TileType::empty || tileLeft == TileType::ladder))
+		{
+			utils::DrawTexture(g_arrDirtTileTextures[6], dstRect, srcRect);
+		}
+		if (tileBellow == TileType::empty &&
+			(tileRight == TileType::empty || tileRight == TileType::ladder))
+		{
+			utils::DrawTexture(g_arrDirtTileTextures[8], dstRect, srcRect);
 		}
 		break;
 
 	case TileType::wall:
-		utils::DrawTexture(g_arrTileTextures[4], dstRect, srcRect);
+		utils::DrawTexture(g_arrGrassTileTextures[4], dstRect, srcRect);
 		break;
 
 	case TileType::ladder:
 			utils::DrawTexture(g_ladderTexture, dstRect, srcRect);
 			break;
+	case TileType::coin:
+		DrawCoin(dstRect);
+		break;
 
 	// Doors keep their tile types for transitions, but are not drawn.
 	case TileType::exit:
@@ -724,6 +802,47 @@ void DrawTile(TileType currentTile, Point2f coord, int row, int col)
 		break;
 	default:
 		break;
+	}
+}
+
+void DrawCoin(Rectf& dstRect)
+{
+	const float scaler{ 0.7f };
+	const int cols{ g_Coin.cols };
+	const int col{ g_Coin.currentFrame };
+	const float frameWidth{ g_Coin.texture.width / cols};
+	const float frameHeight{ g_Coin.texture.height };
+
+	const Rectf srcRect{
+		frameWidth * g_Coin.currentFrame,
+		frameHeight,
+		frameWidth,
+		frameHeight
+	};
+
+	// make the coin smaller
+	dstRect.width *= scaler;
+	dstRect.height *= scaler;
+
+	utils::DrawTexture(g_Coin.texture, dstRect, srcRect);
+}
+
+void DrawCoinScore(int nrCoins)
+{
+	float offsetX{ 200.f }; // health bar width
+	float offsetY{ 15.f }; 
+	Point2f coinCoord{ offsetX, offsetY };
+	for (int coins{}; coins < nrCoins; ++coins)
+	{
+		coinCoord.x += tileSize;
+		Rectf dstRect{
+			
+			coinCoord.x,
+			coinCoord.y,
+			tileSize,
+			tileSize
+		};
+		DrawCoin(dstRect);
 	}
 }
 
@@ -930,7 +1049,7 @@ bool IsSolidTile(int row, int col)
 	}
 
 	const TileType tile{ g_pTileMap[row][col] };
-	return tile == TileType::floor || tile == TileType::wall;
+	return tile == TileType::floor || tile == TileType::wall || tile == TileType::dirt;
 }
 
 bool IsLadder(int row, int col)
@@ -963,6 +1082,42 @@ bool IsPlayerOnLadder()
 	}
 
 	return false;
+}
+
+void CheckCoinPickup()
+{
+	const float scaler{ 0.7f };
+	float charRight{ g_charPos.x + g_PlayerDrawSize };
+	float charBottom{ g_charPos.y + g_PlayerDrawSize };
+
+	for (int row{ 0 }; row < g_GridHeight; ++row)
+	{
+		for (int col{ 0 }; col < g_GridWidth; ++col)
+		{
+			if (g_pTileMap[row][col] != TileType::coin)
+			{
+				continue;
+			}
+			const Rectf coinRect{
+				col* tileSize,
+				row* tileSize,
+				tileSize* scaler,
+				tileSize* scaler 
+			};
+			const float coinRight{ coinRect.left + coinRect.width };
+			const float coinBottom{ coinRect.top + coinRect.height };
+
+			bool overlapX{ g_charPos.x < coinRight && charRight > coinRect.left };
+			bool overlapY{ g_charPos.y < coinBottom && charBottom > coinRect.top };
+
+			if (overlapX && overlapY)
+			{
+				g_pTileMap[row][col] = TileType::empty;
+				g_CoinScore++;
+				
+			}
+		}
+	}
 }
 
 void ResolveHorizontalCollision(float moveDirection)
