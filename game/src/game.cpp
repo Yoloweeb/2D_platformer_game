@@ -1588,31 +1588,26 @@ void DrawEnemy(const Enemy& enemy)
 		return;
 	}
 
-	switch (enemy.state)
+	if (enemy.type == EnemyType::slime)
 	{
-	case EnemyState::patrol:
-		utils::SetColor(0.6f, 0.2f, 0.7f);
-		break;
-
-	case EnemyState::chase:
-		utils::SetColor(1.f, 0.6f, 0.f);
-		break;
-
-	case EnemyState::attack:
-		utils::SetColor(1.f, 0.f, 0.f);
-		break;
+		DrawEnemySprite(enemy, g_Slime);
+		return;
 	}
 
-	if (enemy.isAttacking)
+	switch (enemy.animationState)
 	{
-		utils::SetColor(1.f, 1.f, 0.f);
-	}
+	case EnemyAnimationState::idle:
+		DrawEnemySprite(enemy, g_ShroomIdle);
+		break;
 
-	utils::FillRect(
-		enemy.position.x,
-		enemy.position.y,
-		enemy.size,
-		enemy.size);
+	case EnemyAnimationState::run:
+		DrawEnemySprite(enemy, g_ShroomRun);
+		break;
+
+	case EnemyAnimationState::attack:
+		DrawEnemySprite(enemy, g_ShroomAttack);
+		break;
+	}
 }
 
 void DrawEnemies()
