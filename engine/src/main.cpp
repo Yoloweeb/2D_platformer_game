@@ -6,6 +6,12 @@
 #include <ctime>
 
 #include "core.h"
+#ifdef _WIN32
+extern "C" {
+	__declspec(dllexport) unsigned long NvOptimusEnablement = 1;
+	__declspec(dllexport) unsigned long AmdPowerXpressRequestHighPerformance = 1;
+}
+#endif
 
 int main(int argc, char* args[])
 {

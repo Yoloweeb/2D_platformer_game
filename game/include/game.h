@@ -94,6 +94,9 @@ const float g_PlayerJumpSpeed{ 650.f };
 const float g_PlayerClimbSpeed{ 200.f };
 const float g_PlayerDrawSize{ 56.f };
 
+const float g_MaxHealth{ 100.f };
+float g_currentHealth{};
+
 #pragma endregion
 
 #pragma region gameFunctions
