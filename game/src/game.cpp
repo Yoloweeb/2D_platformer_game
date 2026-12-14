@@ -171,6 +171,11 @@ void Draw()
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
+	if (IsPlayerDead())
+	{
+		return;
+	}
+
 	UpdateDamageTimer(elapsedSec);
 
 	const float moveDirection{ GetMoveDirection() };
@@ -1089,6 +1094,7 @@ void DamagePlayer(float damage)
 	if (g_currentHealth < 0.f)
 	{
 		g_currentHealth = 0.f;
+		std::cout << "Game Over! Press R to restart.\n";
 	}
 }
 
@@ -1103,6 +1109,10 @@ void UpdateDamageTimer(float elapsedSec)
 			g_DamageTimer = 0.f;
 		}
 	}
+}
+
+bool IsPlayerDead() {
+	return g_currentHealth <= 0.f;
 }
 
 

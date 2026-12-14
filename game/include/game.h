@@ -170,4 +170,7 @@ void DrawHealthBar();
 void DamagePlayer(float damage);
 void UpdateDamageTimer(float elapsedSec);
 
+// death
+bool IsPlayerDead();
+
 #pragma endregion
