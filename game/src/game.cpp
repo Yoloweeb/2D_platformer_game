@@ -180,11 +180,13 @@ void Update(float elapsedSec)
 	}
 
 	UpdateDamageTimer(elapsedSec);
-	UpdatePlayerAttack(elapsedSec);
 
 	const float moveDirection{ GetMoveDirection() };
 
 	UpdatePlayerMovement(elapsedSec, moveDirection);
+	UpdateCombat();
+	UpdatePlayerAttack(elapsedSec);
+
 	UpdateRoomTransition();
 	UpdatePlayerAnimation(elapsedSec, GetMoveDirection());
 }
@@ -1290,5 +1292,23 @@ bool IsOverlapping(const Rectf& rect1, const Rectf& rect2)
 		rect1.top + rect1.height > rect2.top;
 }
 
+void UpdateCombat() {
+	if (!g_IsAttacking || g_HasAttackHit ||
+		!g_TestEnemy.isAlive || IsPlayerDead())
+	{
+		return;
+	}
 
+	const Rectf attackHitbox{ GetPlayerAttackHitbox() };
+	const Rectf enemyHitbox{ GetEnemyHitbox(g_TestEnemy) };
+
+	if (IsOverlapping(attackHitbox, enemyHitbox))
+	{
+		DamageEnemy(g_TestEnemy, g_PlayerAttackDamage);
+		g_HasAttackHit = true;
+
+		std::cout << "Enemy HP: "
+			<< g_TestEnemy.currentHealth << '\n';
+	}
+}
 #pragma endregion
