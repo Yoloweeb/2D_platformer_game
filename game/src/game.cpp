@@ -32,7 +32,7 @@ const TileType g_StartRoom[g_GridHeight][g_GridWidth]{
 	{  W, W, W, W, W, W, W, F, F, F, E, E, E, E, E, E, E, E, E, E, E, F, W, W, F, F, F, W, W, W, F, F }, // Row 10
 	{  W, W, W, W, W, W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, F, F, F, E, E, E, F, F, F, E, X }, // Row 11
 	{  W, W, W, W, W, W, W, W, W, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, X }, // Row 12
-	{  W, W, W, W, W, W, W, W, W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, X }, // Row 13
+	{  W, W, W, W, W, W, W, W, W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, C, E, E, E, C, E, E, X }, // Row 13
 	{  W, W, W, W, W, W, W, W, W, W, W, W, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, X }, // Row 14
 	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F }, // Row 15
 	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 16
@@ -168,6 +168,7 @@ void Draw()
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
 	DrawAction(g_characterState, g_charPos, 7);
+	DrawCoinScore(g_CoinScore);
 }
 
 // Handle gameplay, movement and collisions here.
@@ -319,6 +320,7 @@ void GenerateRoomRoute()
 void StartNewRun()
 {
 	GenerateRoomRoute();
+	g_CoinScore = 0;
 	g_CurrentStage = 0;
 	g_MoveLeft = false;
 	g_MoveRight = false;
@@ -790,6 +792,25 @@ void DrawCoin(Rectf& dstRect)
 	utils::DrawTexture(g_Coin.texture, dstRect, srcRect);
 }
 
+void DrawCoinScore(int nrCoins)
+{
+	float offsetX{ 200.f }; // health bar width
+	float offsetY{ 15.f }; 
+	Point2f coinCoord{ offsetX, offsetY };
+	for (int coins{}; coins < nrCoins; ++coins)
+	{
+		coinCoord.x += coins * tileSize;
+		Rectf dstRect{
+			
+			coinCoord.x,
+			coinCoord.y,
+			tileSize,
+			tileSize
+		};
+		DrawCoin(dstRect);
+	}
+}
+
 // Return -1 for left, 1 for right, and 0 when there is no horizontal input.
 float GetMoveDirection()
 {
@@ -1057,6 +1078,7 @@ void CheckCoinPickup()
 			if (overlapX && overlapY)
 			{
 				g_pTileMap[row][col] = TileType::empty;
+				g_CoinScore++;
 				
 			}
 		}

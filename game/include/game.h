@@ -70,6 +70,7 @@ TileType** g_pTileMap{};
 
 // One fixed start, one random room from each pair, and the fixed boss arena.
 const int g_RoomCount{ 4 };
+int g_CoinScore{};
 RoomId g_RoomRoute[g_RoomCount]{};
 int g_CurrentStage{};
 const int nrTiles{ 9 };
@@ -148,6 +149,7 @@ void UpdateRoomTransition();
 void DrawTileMap();
 void DrawTile(TileType tileType, Point2f coord, int row, int col);
 void DrawCoin(Rectf& dstRect);
+void DrawCoinScore(int nrCoins);
 
 // animations
 void DrawAction(CharState state, Point2f position, int scaler);
