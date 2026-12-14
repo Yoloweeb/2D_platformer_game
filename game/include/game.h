@@ -96,6 +96,8 @@ const float g_PlayerDrawSize{ 56.f };
 
 const float g_MaxHealth{ 100.f };
 float g_currentHealth{};
+const float g_DamageCooldown{ 1.f };
+float g_DamageTimer{};
 
 #pragma endregion
 
@@ -163,5 +165,9 @@ void ResolveVerticalCollision();
 // player health
 void ResetPlayerHealth();
 void DrawHealthBar();
+
+// damage
 void DamagePlayer(float damage);
+void UpdateDamageTimer(float elapsedSec);
+
 #pragma endregion

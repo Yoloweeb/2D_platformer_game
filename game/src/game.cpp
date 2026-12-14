@@ -171,6 +171,8 @@ void Draw()
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
+	UpdateDamageTimer(elapsedSec);
+
 	const float moveDirection{ GetMoveDirection() };
 
 	UpdatePlayerMovement(elapsedSec, moveDirection);
@@ -1052,6 +1054,7 @@ void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int sca
 void ResetPlayerHealth()
 {
 	g_currentHealth = g_MaxHealth;
+	g_DamageTimer = 0.f;
 }
 
 void DrawHealthBar()
@@ -1075,16 +1078,30 @@ void DrawHealthBar()
 
 void DamagePlayer(float damage)
 {
-	if (damage <= 0.f || g_currentHealth <= 0.f)
+	if (damage <= 0.f || g_currentHealth <= 0.f || g_DamageTimer > 0.f)
 	{
 		return;
 	}
 
 	g_currentHealth -= damage;
+	g_DamageTimer = g_DamageCooldown;
 
 	if (g_currentHealth < 0.f)
 	{
 		g_currentHealth = 0.f;
+	}
+}
+
+void UpdateDamageTimer(float elapsedSec)
+{
+	if (g_DamageTimer > 0.f)
+	{
+		g_DamageTimer -= elapsedSec;
+
+		if (g_DamageTimer < 0.f)
+		{
+			g_DamageTimer = 0.f;
+		}
 	}
 }
 
