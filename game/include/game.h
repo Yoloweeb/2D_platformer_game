@@ -159,4 +159,9 @@ void UpdatePlayerAnimation(float elapsedSec, float moveDirection);
 bool IsSolidTile(int row, int col);
 void ResolveHorizontalCollision(float moveDirection);
 void ResolveVerticalCollision();
+
+// player health
+void ResetPlayerHealth();
+void DrawHealthBar();
+void DamagePlayer(float damage);
 #pragma endregion
