@@ -163,28 +163,27 @@ float g_AttackCooldownTimer{};
 bool g_HasAttackHit{};
 
 // Enemy
+// Enemy properties
 const float g_EnemySize{ 56.f };
 const float g_EnemyMaxHealth{ 100.f };
-
 const float g_EnemyGravity{ 1800.f };
 const float g_EnemyMoveSpeed{ 100.f };
 
-const int g_MaxEnemiesPerRoom{ 2 };
-Enemy g_RoomEnemies[g_RoomCount][g_MaxEnemiesPerRoom]{};
-int g_EnemyCount[g_RoomCount]{};
-
+// Enemy detection
 const float g_EnemyDetectionRange{ 250.f };
 const float g_EnemyAttackRange{ 60.f };
 const float g_EnemyVerticalRange{ 40.f };
 
+// Enemy combat
 const float g_EnemyAttackDamage{ 20.f };
 const float g_EnemyAttackWindup{ 0.3f };
 const float g_EnemyAttackCooldown{ 1.f };
 const float g_EnemyAttackDuration{ 0.6f };
 
+// Enemy storage
 const int g_MaxEnemiesPerRoom{ 3 };
-Enemy g_Enemies[g_RoomCount][g_MaxEnemiesPerRoom]{};
-int g_EnemyCounts[g_RoomCount]{};
+Enemy g_RoomEnemies[g_RoomCount][g_MaxEnemiesPerRoom]{};
+int g_EnemyCount[g_RoomCount]{};
 
 #pragma endregion
 
