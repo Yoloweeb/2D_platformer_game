@@ -166,6 +166,7 @@ void Draw()
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
 	DrawAction(g_characterState, g_charPos, 7);
+	DrawAttackHitbox();
 	DrawHealthBar();
 }
 
@@ -1187,5 +1188,39 @@ void UpdatePlayerAttack(float elapsedSec) {
 	}
 }
 
+Rectf GetPlayerAttackHitbox() {
+	Rectf hitbox
+	{
+		g_charPos.x,
+		g_charPos.y,
+		g_PlayerAttackRange,
+		g_PlayerDrawSize
+	};
+
+	if (g_FacingRight)
+	{
+		hitbox.left = g_charPos.x + g_PlayerDrawSize;
+	}
+
+	else
+	{
+		hitbox.left = g_charPos.x - g_PlayerAttackRange;
+	}
+
+	return hitbox;
+}
+
+void DrawAttackHitbox() {
+	if (!g_IsAttacking || IsPlayerDead())
+	{
+		return;
+	}
+
+	const Rectf hitbox{ GetPlayerAttackHitbox() };
+
+	utils::SetColor(1.f, 0.f, 0.f, 0.4f);
+	utils::FillRect(hitbox.left, hitbox.top,
+		hitbox.width, hitbox.height);
+}
 
 #pragma endregion

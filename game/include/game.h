@@ -189,5 +189,7 @@ bool IsPlayerDead();
 // attack
 void PlayerAttack();
 void UpdatePlayerAttack(float elapsedSec);
+Rectf GetPlayerAttackHitbos();
+void DrawAttackHitbox();
 
 #pragma endregion
