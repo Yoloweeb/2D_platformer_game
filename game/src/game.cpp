@@ -171,7 +171,7 @@ void Draw()
 	DrawEnemies();
 	DrawAction(g_characterState, g_charPos, 7);
 	DrawCoinScore(g_CoinScore);
-	DrawAttackHitbox();
+	DrawPlayerSlash();
 	DrawHealthBar();
 	DrawBossHealthBar();
 }
@@ -2734,6 +2734,78 @@ void ResetRoomEnemyAttacks()
 			InitializeBossBehaviour(enemy);
 			enemy.velocityY = 0.f;
 		}
+	}
+}
+
+void DrawPlayerSlash()
+{
+	if (!g_IsAttacking || IsPlayerDead())
+	{
+		return;
+	}
+
+	const Rectf hitbox{ GetPlayerAttackHitbox() };
+
+	const float progress
+	{
+		1.f - g_AttackTimer / g_PlayerAttackDuration
+	};
+
+	const float opacity{ 1.f - progress };
+
+	const int segments{ 20 };
+
+	const float segmentHeight
+	{
+		hitbox.height / segments
+	};
+
+	for (int idx{ 0 }; idx < segments; ++idx)
+	{
+		const float t
+		{
+			static_cast<float>(idx) / (segments - 1)
+		};
+
+		const float curve{ 4.f * t * (1.f - t) };
+
+		const float thickness{ 14.f * curve };
+
+		const float offsetX
+		{
+			(hitbox.width - 14.f) * curve
+		};
+
+		float slashX{ hitbox.left + offsetX };
+
+		if (!g_FacingRight)
+		{
+			slashX = hitbox.left + hitbox.width
+				- offsetX - thickness;
+		}
+
+		const float slashY
+		{
+			hitbox.top + idx * segmentHeight
+		};
+
+		// Golden outer edge
+		utils::SetColor(1.f, 0.75f, 0.3f, opacity);
+
+		utils::FillRect(
+			slashX,
+			slashY,
+			thickness,
+			segmentHeight);
+
+		// Bright inner edge
+		utils::SetColor(1.f, 1.f, 0.9f, opacity);
+
+		utils::FillRect(
+			slashX + thickness * 0.25f,
+			slashY,
+			thickness * 0.5f,
+			segmentHeight);
 	}
 }
 #pragma endregion

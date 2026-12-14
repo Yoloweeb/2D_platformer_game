@@ -330,7 +330,7 @@ bool IsPlayerDead();
 void PlayerAttack();
 void UpdatePlayerAttack(float elapsedSec);
 Rectf GetPlayerAttackHitbox();
-void DrawAttackHitbox();
+void DrawPlayerSlash();
 
 // enemy
 void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position);
