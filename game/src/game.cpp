@@ -1,4 +1,152 @@
 #include "game.h"
+#include <iostream>
+#include <stdlib.h> // rand()
+
+// Fixed 18 x 32 room templates. Every cell stores a TileType directly.
+// Row zero is the TOP of the room.
+// E = empty, F = exposed terrain (grass), W = interior terrain (dirt),
+// I = entrance/player spawn, X = exit. F and W are both solid.
+#pragma region roomTemplates
+
+const TileType E = TileType::empty;
+const TileType F = TileType::floor;
+const TileType W = TileType::wall;
+const TileType I = TileType::playerSpawn;
+const TileType X = TileType::exit;
+
+const TileType g_StartRoom[g_GridHeight][g_GridWidth]{
+	//  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E }, // Row 0
+	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E }, // Row 1
+	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F }, // Row 2
+	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F, F, W, W, W }, // Row 3
+	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, W, W, W, W, W, W, W, W, W, W, W }, // Row 4
+	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 5
+	{  E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 6
+	{  F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 7
+	{  W, W, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 8
+	{  W, W, W, W, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, F, F, F, W, W, W, W, W, W, W, W, W, W }, // Row 9
+	{  W, W, W, W, W, W, W, F, F, F, E, E, E, E, E, E, E, E, E, E, E, F, W, W, F, F, F, W, W, W, F, F }, // Row 10
+	{  W, W, W, W, W, W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, F, F, F, E, E, E, F, F, F, E, X }, // Row 11
+	{  W, W, W, W, W, W, W, W, W, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, X }, // Row 12
+	{  W, W, W, W, W, W, W, W, W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, X }, // Row 13
+	{  W, W, W, W, W, W, W, W, W, W, W, W, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, X }, // Row 14
+	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F }, // Row 15
+	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 16
+	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W }  // Row 17
+};
+
+const TileType g_Room1_1[g_GridHeight][g_GridWidth]{
+	//  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+	{  F, F, F, F, F, F, F, F, F, F, W, W, W, F, F, F, F, F, W, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 0
+	{  I, E, E, E, E, E, E, E, E, E, F, W, F, E, E, E, E, E, F, F, F, F, F, F, F, F, F, F, F, F, W, W }, // Row 1
+	{  I, E, E, E, E, E, E, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W }, // Row 2
+	{  I, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 3
+	{  I, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 4
+	{  F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 5
+	{  W, W, W, F, F, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, E, E, E, E, F }, // Row 6
+	{  W, W, F, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, E, F }, // Row 7
+	{  W, F, E, E, E, E, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, E, F }, // Row 8
+	{  F, E, E, E, E, E, F, F, F, F, F, F, F, E, E, E, E, F, F, F, F, F, F, F, E, E, E, E, E, E, E, F }, // Row 9
+	{  F, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, F, W, F, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 10
+	{  F, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 11
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 12
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 13
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 14
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 15
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 16
+	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W }  // Row 17
+};
+
+const TileType g_Room1_2[g_GridHeight][g_GridWidth]{
+	//  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W }, // Row 0
+	{  I, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 1
+	{  I, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 2
+	{  I, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 3
+	{  I, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F }, // Row 4
+	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, F, F, F, F, F, W }, // Row 5
+	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 6
+	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 7
+	{  W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, E, E, E, E, E, E, F, F, W, W, W }, // Row 8 - small ledge for backtracking
+	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 9
+	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 10
+	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 11
+	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 12
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, W, W, W, W }, // Row 13
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W }, // Row 14
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W }, // Row 15
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W, W, W }, // Row 16
+	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W, W, W, W, W, W, W, W }  // Row 17
+};
+
+const TileType g_Room2_1[g_GridHeight][g_GridWidth]{
+	//  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+	{  W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W }, // Row 0
+	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 1
+	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 2
+	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 3
+	{  F, E, E, E, E, E, E, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 4
+	{  F, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 5
+	{  F, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, F, E, E, E, E, E, E, E, E, F, F, F, F, F, F, W }, // Row 6
+	{  F, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, W, F, F, F, F, E, E, E, E, E, F, F, W, W, W, W }, // Row 7
+	{  F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, E, F, F, F, W, F, E, E, E, E, E, E, E, F, W, W, W }, // Row 8
+	{  X, E, E, E, F, F, F, E, E, E, E, E, E, E, E, E, E, E, E, F, F, E, E, E, E, E, E, E, E, F, F, W }, // Row 9
+	{  X, E, E, E, E, F, F, F, E, E, E, E, E, E, E, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, F }, // Row 10
+	{  X, E, E, E, E, E, E, F, E, E, E, E, E, E, E, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, F }, // Row 11
+	{  X, E, E, E, E, E, E, F, F, F, F, F, F, F, F, E, E, E, E, F, F, F, F, F, F, E, E, E, E, E, E, I }, // Row 12
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, F, E, E, E, E, E, E, I }, // Row 13
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, E, E, E, E, E, E, I }, // Row 14
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, E, E, E, E, I }, // Row 15
+	{  X, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, F, E, E, E, E, I }, // Row 16
+	{  F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W, W, W, F, F, F, F, F }  // Row 17
+};
+
+const TileType g_Room2_2[g_GridHeight][g_GridWidth]{
+	//  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+	{  W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W, W, W, W, W, W }, // Row 0
+	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W, W, W }, // Row 1
+	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, W, W, W }, // Row 2
+	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W }, // Row 3
+	{  F, E, E, E, E, E, E, E, E, E, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F, W }, // Row 4
+	{  F, E, E, E, E, F, F, E, E, E, F, F, F, F, F, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F, W }, // Row 5
+	{  F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 6
+	{  F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, F, F, E, E, E, F }, // Row 7
+	{  F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, F, F, E, E, E, E, F }, // Row 8
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 9
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 10
+	{  X, E, E, E, E, F, F, F, F, F, F, E, E, E, E, E, F, F, F, F, F, E, E, E, E, E, E, E, E, E, E, F }, // Row 11
+	{  X, E, E, E, E, F, F, F, F, F, F, E, E, E, E, E, E, F, F, F, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 12
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 13
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 14
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 15
+	{  X, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 16
+	{  F, F, F, F, F, W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F }  // Row 17
+};
+
+const TileType g_BossRoom[g_GridHeight][g_GridWidth]{
+	//  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
+	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, F, F, F, W, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 0
+	{  W, W, W, W, W, W, W, W, W, W, W, W, W, W, F, E, E, E, F, W, W, W, W, W, W, W, W, W, W, W, W, W }, // Row 1
+	{  W, W, W, W, W, W, W, W, W, F, W, W, W, F, E, E, E, E, F, F, W, W, F, F, W, W, W, W, W, W, W, W }, // Row 2
+	{  W, W, W, W, W, W, W, W, F, E, F, W, F, E, E, E, E, E, E, E, F, F, E, E, F, F, F, W, W, W, W, W }, // Row 3
+	{  W, W, W, W, W, W, W, F, E, E, F, F, F, E, E, E, E, E, E, E, F, E, E, E, E, E, E, F, W, W, W, W }, // Row 4
+	{  W, W, W, W, W, W, F, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W, W }, // Row 5
+	{  W, W, W, W, W, F, E, E, E, E, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W, W }, // Row 6
+	{  W, W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F, W }, // Row 7
+	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, F }, // Row 8
+	{  W, W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 9
+	{  W, W, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 10
+	{  W, W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 11
+	{  W, F, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 12
+	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 13
+	{  W, F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 14
+	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 15
+	{  F, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, E, I }, // Row 16
+	{  W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F }  // Row 17
+};
+
+#pragma endregion roomTemplates
 
 using namespace utils;
 
@@ -820,6 +968,8 @@ void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int sca
 		utils::DrawTexture(sprite.texture, destRect, srcRect);
 	}
 }
+
+//please work
 
 
 #pragma endregion
