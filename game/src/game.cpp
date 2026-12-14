@@ -166,6 +166,7 @@ void Draw()
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
 	DrawAction(g_characterState, g_charPos, 7);
+	DrawAttackHitbox();
 	DrawHealthBar();
 }
 
@@ -178,6 +179,7 @@ void Update(float elapsedSec)
 	}
 
 	UpdateDamageTimer(elapsedSec);
+	UpdatePlayerAttack(elapsedSec);
 
 	const float moveDirection{ GetMoveDirection() };
 
@@ -267,6 +269,14 @@ void OnMouseMotionEvent(const SDL_MouseMotionEvent& e)
 // Called once when a mouse button is pressed.
 void OnMouseDownEvent(const SDL_MouseButtonEvent& e)
 {
+	switch (e.type)
+	{
+	case SDL_MOUSEBUTTONDOWN:
+		PlayerAttack();
+		break;
+	default:
+		break;
+	}
 }
 
 // Called once when a mouse button is released.
@@ -330,6 +340,9 @@ void StartNewRun()
 	g_MoveLeft = false;
 	g_MoveRight = false;
 	g_ClimbHeld = false;
+	g_IsAttacking = false;
+	g_AttackTimer = 0.f;
+	g_AttackCooldownTimer = 0.f;
 	ResetPlayerHealth();
 	LoadCurrentRoom(false);
 	std::cout << "A/D or arrows: move | Space/Up: jump | W by a wall: climb in Rooms 1 and 2 | R: restart\n";
@@ -1162,5 +1175,76 @@ bool IsPlayerDead() {
 	return g_currentHealth <= 0.f;
 }
 
+void PlayerAttack() {
+	if (IsPlayerDead() || g_IsAttacking ||
+		g_AttackCooldownTimer > 0.f)
+	{
+		return;
+	}
+
+	g_IsAttacking = true;
+	g_AttackTimer = g_PlayerAttackDuration;
+	g_AttackCooldownTimer = g_PlayerAttackCooldown;
+
+	std::cout << "Player attacked!\n";
+}
+
+void UpdatePlayerAttack(float elapsedSec) {
+	if (g_IsAttacking)
+	{
+		g_AttackTimer -= elapsedSec;
+
+		if (g_AttackTimer <= 0.f)
+		{
+			g_AttackTimer = 0.f;
+			g_IsAttacking = false;
+		}
+	}
+
+	if (g_AttackCooldownTimer > 0.f)
+	{
+		g_AttackCooldownTimer -= elapsedSec;
+
+		if (g_AttackCooldownTimer < 0.f)
+		{
+			g_AttackCooldownTimer = 0.f;
+		}
+	}
+}
+
+Rectf GetPlayerAttackHitbox() {
+	Rectf hitbox
+	{
+		g_charPos.x,
+		g_charPos.y,
+		g_PlayerAttackRange,
+		g_PlayerDrawSize
+	};
+
+	if (g_FacingRight)
+	{
+		hitbox.left = g_charPos.x + g_PlayerDrawSize;
+	}
+
+	else
+	{
+		hitbox.left = g_charPos.x - g_PlayerAttackRange;
+	}
+
+	return hitbox;
+}
+
+void DrawAttackHitbox() {
+	if (!g_IsAttacking || IsPlayerDead())
+	{
+		return;
+	}
+
+	const Rectf hitbox{ GetPlayerAttackHitbox() };
+
+	utils::SetColor(1.f, 0.f, 0.f, 0.4f);
+	utils::FillRect(hitbox.left, hitbox.top,
+		hitbox.width, hitbox.height);
+}
 
 #pragma endregion
