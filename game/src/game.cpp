@@ -218,6 +218,9 @@ void OnKeyDownEvent(SDL_Keycode key)
 	case SDLK_UP:
 		g_JumpRequested = true;
 		break;
+	case SDLK_h:
+		DamagePlayer(20.f);
+		break;
 	default:
 		break;
 	}
@@ -1046,11 +1049,13 @@ void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int sca
 	}
 }
 
-void ResetPlayerHealth() {
+void ResetPlayerHealth()
+{
 	g_currentHealth = g_MaxHealth;
 }
 
-void DrawHealthBar() {
+void DrawHealthBar()
+{
 	const float x{ 16.f };
 	const float y{ 16.f };
 	const float barWidth{ 200.f };
@@ -1068,9 +1073,19 @@ void DrawHealthBar() {
 	utils::FillRect(x, y, barWidth * healthRatio, barHeight);
 }
 
-void DamagePlayer(float damage) {
+void DamagePlayer(float damage)
+{
+	if (damage <= 0.f || g_currentHealth <= 0.f)
+	{
+		return;
+	}
+
 	g_currentHealth -= damage;
 
+	if (g_currentHealth < 0.f)
+	{
+		g_currentHealth = 0.f;
+	}
 }
 
 
