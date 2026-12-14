@@ -495,6 +495,33 @@ void InitalizeSprites()
 	g_Coin.frameTime = 0.15f;
 	g_Coin.accumulatedTime = 0.f;
 	g_Coin.currentFrame = 0;
+
+	// enemies sprite
+	g_Slime.cols = 3;
+	g_Slime.frames = 3;
+	g_Slime.frameTime = 0.2f;
+	g_Slime.accumulatedTime = 0;
+	g_Slime.currentFrame = 0;
+
+	g_ShroomRun.cols = 8;
+	g_ShroomRun.frames = 8;
+	g_ShroomRun.frameTime = 0.2f;
+	g_ShroomRun.accumulatedTime = 0;
+	g_ShroomRun.currentFrame = 0;
+
+	g_ShroomAttack.cols = 6;
+	g_ShroomAttack.frames = 6;
+	g_ShroomAttack.frameTime = 0.2f;
+	g_ShroomAttack.accumulatedTime = 0;
+	g_ShroomAttack.currentFrame = 0;
+
+	g_ShroomIdle.cols = 6;
+	g_ShroomIdle.frames = 6;
+	g_ShroomIdle.frameTime = 0.2f;
+	g_ShroomIdle.accumulatedTime = 0;
+	g_ShroomIdle.currentFrame = 0;
+
+
 }
 
 void LoadSpriteTextures(Sprite& sprite, const std::string& rightFilePath, const std::string& leftFilePath)
@@ -545,6 +572,19 @@ void LoadTextures()
 		"./character_sprite/character_climb_sprite.png",
 		"./character_sprite/character_climb_sprite_left.png");
 
+	// enemie textures 
+	LoadSpriteTextures(g_ShroomRun,
+		"./enemy_sprite/shroom_Run.png", 
+		"./enemy_sprite/shroom_RunL.png");
+
+	LoadSpriteTextures(g_ShroomIdle,
+		"./enemy_sprite/shroom_Idle.png", 
+		"./enemy_sprite/shroom_IdleL.png");
+
+	LoadSpriteTextures(g_ShroomAttack,
+		"./enemy_sprite/shroom_Attack.png", 
+		"./enemy_sprite/shroom_AttackL.png");
+
 	// terain detail textures
 	utils::TextureFromFile("./terainTiles/ladder_tile.png", g_ladderTexture);
 	utils::TextureFromFile("./terainTiles/coin_sprite.png", g_Coin.texture);
@@ -563,13 +603,20 @@ void FreeTextures()
 		utils::DeleteTexture(g_arrGrassTileTextures[idx]);
 		utils::DeleteTexture(g_arrDirtTileTextures[idx]);
 	}
-
+	// albert textures
 	FreeSpriteTextures(g_CharacterIdle);
 	FreeSpriteTextures(g_CharacterRun);
 	FreeSpriteTextures(g_CharacterJump);
 	FreeSpriteTextures(g_CharacterClimb);
+
+	// enemy textures 
+	FreeSpriteTextures(g_ShroomAttack);
+	FreeSpriteTextures(g_CharacterIdle);
+	FreeSpriteTextures(g_ShroomRun);
+
 	utils::DeleteTexture(g_ladderTexture);
 	utils::DeleteTexture(g_Coin.texture);
+	
 }
 
 void DrawTileMap()
