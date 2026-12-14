@@ -1657,5 +1657,10 @@ void UpdateEnemyAttack(Enemy& enemy, float elapsedSec) {
 
 		return;
 	}
+
+	if (enemy.state == EnemyState::attack)
+	{
+		EnemyAttack(enemy);
+	}
 }
 #pragma endregion
