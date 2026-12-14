@@ -1573,4 +1573,6 @@ void FacePlayer(Enemy& enemy)
 		enemy.facingRight = false;
 	}
 }
+
+
 #pragma endregion

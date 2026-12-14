@@ -73,6 +73,9 @@ struct Enemy
 	bool facingRight;
 
 	EnemyState state;
+	bool isAttacking;
+	float attackTimer;
+	float attackCooldownTimer;
 };
 
 
@@ -144,6 +147,10 @@ Enemy g_TestEnemy{};
 const float g_EnemyDetectionRange{ 250.f };
 const float g_EnemyAttackRange{ 60.f };
 const float g_EnemyVerticalRange{ 40.f };
+
+const float g_EnemyAttackDamage{ 20.f };
+const float g_EnemyAttackWindup{ 0.3f };
+const float g_EnemyAttackCooldown{ 1.f };
 
 #pragma endregion
 
