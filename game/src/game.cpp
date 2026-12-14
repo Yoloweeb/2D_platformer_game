@@ -1382,4 +1382,22 @@ void ResolveEnemyVerticalCollision(Enemy& enemy) {
 		}
 	}
 }
+
+void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec)
+{
+	if (enemy.facingRight)
+	{
+		enemy.position.x += g_EnemyMoveSpeed * elapsedSec;
+	}
+	else
+	{
+		enemy.position.x -= g_EnemyMoveSpeed * elapsedSec;
+	}
+
+	ResolveEnemyHorizontalCollision(enemy);
+}
+
+void ResolveEnemyHorizontalCollision(Enemy& enemy) {
+
+}
 #pragma endregion

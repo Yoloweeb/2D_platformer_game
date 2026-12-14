@@ -225,5 +225,7 @@ void UpdateCombat();
 void UpdateEnemy(float elapsedSec);
 void UpdateEnemyVerticalMovement(Enemy& enemy, float elapsedSec);
 void ResolveEnemyVerticalCollision(Enemy& enemy);
+void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec);
+void ResolveEnemyHorizontalCollision(Enemy& enemy);
 
 #pragma endregion
