@@ -178,6 +178,7 @@ void Update(float elapsedSec)
 	}
 
 	UpdateDamageTimer(elapsedSec);
+	UpdatePlayerAttack(elapsedSec);
 
 	const float moveDirection{ GetMoveDirection() };
 
@@ -1163,7 +1164,28 @@ void PlayerAttack() {
 	std::cout << "Player attacked!\n";
 }
 
+void UpdatePlayerAttack(float elapsedSec) {
+	if (g_IsAttacking)
+	{
+		g_AttackTimer -= elapsedSec;
 
+		if (g_AttackTimer <= 0.f)
+		{
+			g_AttackTimer = 0.f;
+			g_IsAttacking = false;
+		}
+	}
+
+	if (g_AttackCooldownTimer > 0.f)
+	{
+		g_AttackCooldownTimer -= elapsedSec;
+
+		if (g_AttackCooldownTimer < 0.f)
+		{
+			g_AttackCooldownTimer = 0.f;
+		}
+	}
+}
 
 
 #pragma endregion
