@@ -179,7 +179,9 @@ void Draw()
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
-	if (IsPlayerDead())
+	CheckGameState();
+
+	if (g_GameState != GameState::playing)
 	{
 		return;
 	}
@@ -187,19 +189,33 @@ void Update(float elapsedSec)
 	UpdateDamageTimer(elapsedSec);
 
 	const float moveDirection{ GetMoveDirection() };
-	AnimateTitleScreen(elapsedSec);	
+
+	AnimateTitleScreen(elapsedSec);
+
 	UpdatePlayerMovement(elapsedSec, moveDirection);
 	UpdateEnemies(elapsedSec);
 
-	if (IsPlayerDead())
+	CheckGameState();
+
+	if (g_GameState != GameState::playing)
 	{
 		return;
 	}
 
 	CheckCoinPickup();
+
 	UpdateCombat();
 	UpdatePlayerAttack(elapsedSec);
+
+	CheckGameState();
+
+	if (g_GameState != GameState::playing)
+	{
+		return;
+	}
+
 	UpdateRoomTransition();
+
 	UpdatePlayerAnimation(elapsedSec, GetMoveDirection());
 	UpdateFrame(g_Coin, elapsedSec);
 }
@@ -2806,6 +2822,38 @@ void DrawPlayerSlash()
 			slashY,
 			thickness * 0.5f,
 			segmentHeight);
+	}
+}
+
+void CheckGameState()
+{
+	if (g_GameState != GameState::playing)
+	{
+		return;
+	}
+
+	if (IsPlayerDead())
+	{
+		g_GameState = GameState::gameOver;
+		return;
+	}
+
+	if (g_RoomRoute[g_CurrentStage] == RoomId::boss &&
+		g_EnemyCount[g_CurrentStage] > 0)
+	{
+		const Enemy& boss
+		{
+			g_RoomEnemies[g_CurrentStage][0]
+		};
+
+		if (!boss.isAlive)
+		{
+			g_GameState = GameState::victory;
+
+			std::cout << "Victory!\n";
+			std::cout << "Coins collected: "
+				<< g_CoinScore << '\n';
+		}
 	}
 }
 #pragma endregion
