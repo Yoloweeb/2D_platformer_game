@@ -1777,6 +1777,12 @@ void UpdateEnemy(Enemy& enemy, float elapsedSec)
 		return;
 	}
 
+	if (enemy.type == EnemyType::slime)
+	{
+		UpdateBoss(enemy, elapsedSec);
+		return;
+	}
+
 	UpdateEnemyState(enemy);
 	UpdateEnemyAttack(enemy, elapsedSec);
 
