@@ -1540,6 +1540,12 @@ bool HasGroundAhead(const Enemy& enemy)
 }
 
 void UpdateEnemyState(Enemy& enemy) {
+
+	if (enemy.isAttacking)
+	{
+		return;
+	}
+
 	float distanceX{ g_charPos.x - enemy.position.x };
 	float distanceY{ g_charPos.y - enemy.position.y };
 
