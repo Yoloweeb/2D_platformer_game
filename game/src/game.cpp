@@ -13,6 +13,7 @@ const TileType F = TileType::floor;
 const TileType W = TileType::wall;
 const TileType I = TileType::playerSpawn;
 const TileType X = TileType::exit;
+const TileType L = TileType::ladder;
 
 const TileType g_StartRoom[g_GridHeight][g_GridWidth]{
 	//  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31
@@ -523,6 +524,9 @@ void LoadTextures()
 	LoadSpriteTextures(g_CharacterClimb,
 		"./character_sprite/character_climb_sprite.png",
 		"./character_sprite/character_climb_sprite_left.png");
+
+	// terain detail textures
+	utils::TextureFromFile("./terainTiles/ladder_tile.png", g_ladderTexture);
 }
 
 void FreeSpriteTextures(Sprite& sprite)
@@ -542,6 +546,7 @@ void FreeTextures()
 	FreeSpriteTextures(g_CharacterRun);
 	FreeSpriteTextures(g_CharacterJump);
 	FreeSpriteTextures(g_CharacterClimb);
+	utils::DeleteTexture(g_ladderTexture);
 }
 
 void DrawTileMap()
@@ -560,6 +565,7 @@ void DrawTileMap()
 	}
 }
 
+// Checks neigbour tiles and draws tile accordingly
 void DrawTile(TileType currentTile, Point2f coord, int row, int col)
 {
 	Rectf dstRect{
@@ -660,19 +666,21 @@ void DrawTile(TileType currentTile, Point2f coord, int row, int col)
 		{
 			utils::DrawTexture(g_arrTileTextures[8], dstRect, srcRect);
 		}
-
 		break;
 
 	case TileType::wall:
 		utils::DrawTexture(g_arrTileTextures[4], dstRect, srcRect);
 		break;
 
-		// Doors keep their tile types for transitions, but are not drawn.
+	case TileType::ladder:
+			utils::DrawTexture(g_ladderTexture, dstRect, srcRect);
+			break;
+
+	// Doors keep their tile types for transitions, but are not drawn.
 	case TileType::exit:
 	case TileType::playerSpawn:
 	case TileType::empty:
 		break;
-
 	default:
 		break;
 	}
@@ -756,12 +764,12 @@ int GetClimbWallDirection()
 
 	for (int row{ firstRow }; row <= lastRow; ++row)
 	{
-		if (g_charPos.x > 0.5f && IsSolidTile(row, leftCol))
+		if (g_charPos.x > 0.5f && IsLadder(row, leftCol))
 		{
 			return -1;
 		}
 		if (g_charPos.x + g_PlayerDrawSize < g_WindowWidth - 0.5f &&
-			IsSolidTile(row, rightCol))
+			IsLadder(row, rightCol))
 		{
 			return 1;
 		}
@@ -884,7 +892,18 @@ bool IsSolidTile(int row, int col)
 	}
 
 	const TileType tile{ g_pTileMap[row][col] };
-	return tile == TileType::floor || tile == TileType::wall;
+	return tile == TileType::floor || tile == TileType::wall || tile == TileType::ladder;
+}
+
+bool IsLadder(int row, int col)
+{
+	if (row < 0 || row >= g_GridHeight || col < 0 || col >= g_GridWidth)
+	{
+		return false;
+	}
+
+	const TileType tile{ g_pTileMap[row][col] };
+	return tile == TileType::ladder;
 }
 
 void ResolveHorizontalCollision(float moveDirection)

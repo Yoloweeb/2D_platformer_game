@@ -18,7 +18,8 @@ enum class TileType {
 	exit,
 	playerSpawn,
 	empty,
-	spikes
+	spikes,
+	ladder
 };
 
 enum class RoomId
@@ -71,6 +72,7 @@ RoomId g_RoomRoute[g_RoomCount]{};
 int g_CurrentStage{};
 const int nrTiles{ 9 };
 utils::Texture g_arrTileTextures[nrTiles]{};
+utils::Texture g_ladderTexture{};
 CharState g_characterState{};
 Sprite g_CharacterIdle{};
 Sprite g_CharacterRun{};
@@ -157,6 +159,7 @@ bool UpdatePlayerClimb(float stepTime);
 void UpdatePlayerAnimation(float elapsedSec, float moveDirection);
 
 bool IsSolidTile(int row, int col);
+bool IsLadder(int row, int col);
 void ResolveHorizontalCollision(float moveDirection);
 void ResolveVerticalCollision();
 #pragma endregion
