@@ -48,19 +48,11 @@ enum class EnemyState {
 	attack
 };
 
-#pragma endregion
-
-#pragma region myStructs
-struct Sprite {
-
-	utils::Texture texture;
-	utils::Texture leftTexture;
-	int cols;
-	int frames;
-	float frameTime{ 0.1f };
-	float accumulatedTime;
-	int currentFrame;
-
+enum class GameState
+{
+	playing,
+	victory,
+	gameOver
 };
 
 enum class EnemyType
@@ -89,6 +81,22 @@ enum class BossAttackType
 	jump,
 	slam
 };
+
+#pragma endregion
+
+#pragma region myStructs
+struct Sprite {
+
+	utils::Texture texture;
+	utils::Texture leftTexture;
+	int cols;
+	int frames;
+	float frameTime{ 0.1f };
+	float accumulatedTime;
+	int currentFrame;
+
+};
+
 
 struct Enemy
 {
