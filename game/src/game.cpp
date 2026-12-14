@@ -166,11 +166,19 @@ void Draw()
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
 	DrawAction(g_characterState, g_charPos, 7);
+	DrawHealthBar();
 }
 
 // Handle gameplay, movement and collisions here.
 void Update(float elapsedSec)
 {
+	if (IsPlayerDead())
+	{
+		return;
+	}
+
+	UpdateDamageTimer(elapsedSec);
+
 	const float moveDirection{ GetMoveDirection() };
 
 	UpdatePlayerMovement(elapsedSec, moveDirection);
@@ -217,6 +225,9 @@ void OnKeyDownEvent(SDL_Keycode key)
 	case SDLK_SPACE:
 	case SDLK_UP:
 		g_JumpRequested = true;
+		break;
+	case SDLK_h:
+		DamagePlayer(20.f);
 		break;
 	default:
 		break;
@@ -319,8 +330,10 @@ void StartNewRun()
 	g_MoveLeft = false;
 	g_MoveRight = false;
 	g_ClimbHeld = false;
+	ResetPlayerHealth();
 	LoadCurrentRoom(false);
 	std::cout << "A/D or arrows: move | Space/Up: jump | W by a wall: climb in Rooms 1 and 2 | R: restart\n";
+	
 }
 
 // Copy a fixed room template into the already allocated dynamic tilemap.
@@ -1066,7 +1079,64 @@ void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int sca
 	}
 }
 
-//please work
+void ResetPlayerHealth()
+{
+	g_currentHealth = g_MaxHealth;
+	g_DamageTimer = 0.f;
+}
+
+void DrawHealthBar()
+{
+	const float x{ 16.f };
+	const float y{ 16.f };
+	const float barWidth{ 200.f };
+	const float barHeight{ 20.f };
+
+	const float healthRatio{ g_currentHealth / g_MaxHealth };
+
+	utils::SetColor(0.76f, 0.68f, 0.55f);
+	utils::FillRect(x - 2.f, y - 2.f, barWidth + 4.f, barHeight + 4.f);
+
+	utils::SetColor(0.22f, 0.11f, 0.11f);
+	utils::FillRect(x, y, barWidth, barHeight);
+
+	utils::SetColor(0.75f, 0.22f, 0.22f);
+	utils::FillRect(x, y, barWidth * healthRatio, barHeight);
+}
+
+void DamagePlayer(float damage)
+{
+	if (damage <= 0.f || g_currentHealth <= 0.f || g_DamageTimer > 0.f)
+	{
+		return;
+	}
+
+	g_currentHealth -= damage;
+	g_DamageTimer = g_DamageCooldown;
+
+	if (g_currentHealth < 0.f)
+	{
+		g_currentHealth = 0.f;
+		std::cout << "Game Over! Press R to restart.\n";
+	}
+}
+
+void UpdateDamageTimer(float elapsedSec)
+{
+	if (g_DamageTimer > 0.f)
+	{
+		g_DamageTimer -= elapsedSec;
+
+		if (g_DamageTimer < 0.f)
+		{
+			g_DamageTimer = 0.f;
+		}
+	}
+}
+
+bool IsPlayerDead() {
+	return g_currentHealth <= 0.f;
+}
 
 
 #pragma endregion

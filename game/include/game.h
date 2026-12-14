@@ -98,6 +98,8 @@ const float g_PlayerDrawSize{ 56.f };
 
 const float g_MaxHealth{ 100.f };
 float g_currentHealth{};
+const float g_DamageCooldown{ 1.f };
+float g_DamageTimer{};
 
 #pragma endregion
 
@@ -162,4 +164,16 @@ bool IsSolidTile(int row, int col);
 bool IsLadder(int row, int col);
 void ResolveHorizontalCollision(float moveDirection);
 void ResolveVerticalCollision();
+
+// player health
+void ResetPlayerHealth();
+void DrawHealthBar();
+
+// damage
+void DamagePlayer(float damage);
+void UpdateDamageTimer(float elapsedSec);
+
+// death
+bool IsPlayerDead();
+
 #pragma endregion
