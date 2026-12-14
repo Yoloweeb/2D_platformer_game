@@ -167,6 +167,7 @@ void Draw()
 {
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
+	DrawTitleScreen(g_TitleScreenTextTexture, Point2f{ g_WindowWidth / 2.f, g_WindowHeight / 2.f });
 	DrawEnemies();
 	DrawAction(g_characterState, g_charPos, 7);
 	DrawCoinScore(g_CoinScore);
@@ -185,7 +186,7 @@ void Update(float elapsedSec)
 	UpdateDamageTimer(elapsedSec);
 
 	const float moveDirection{ GetMoveDirection() };
-
+	AnimateTitleScreen(elapsedSec);	
 	UpdatePlayerMovement(elapsedSec, moveDirection);
 	UpdateEnemies(elapsedSec);
 
@@ -617,6 +618,8 @@ void LoadTextures()
 		"./enemy_sprites/shroom_Attack.png", 
 		"./enemy_sprites/shroom_AttackL.png");
 
+	LoadTextTexture();
+
 	// terain detail textures
 	utils::TextureFromFile("./terainTiles/ladder_tile.png", g_ladderTexture);
 	utils::TextureFromFile("./terainTiles/coin_sprite.png", g_Coin.texture);
@@ -626,6 +629,47 @@ void FreeSpriteTextures(Sprite& sprite)
 {
 	utils::DeleteTexture(sprite.texture);
 	utils::DeleteTexture(sprite.leftTexture);
+}
+
+void LoadTextTexture()
+{
+	std::string textFontPath{ "./The Wildeast.ttf" };
+	bool hasLoadedTextureFont{
+		TextureFromString(
+			"Alberts's Wild Adventure",
+			textFontPath,
+			72,
+			g_textColor,
+			g_TitleScreenTextTexture
+		)
+	};
+}
+
+void AnimateTitleScreen(float elapsedSec)
+{
+	const float aniSpeed{ 0.25f };
+	if (g_titleAlpha > 0.0f)
+	{
+		g_titleAlpha -= aniSpeed * elapsedSec;
+		if (g_titleAlpha < 0.0f)
+		{
+			g_titleAlpha = 0.0f;
+		}
+	}
+}
+
+void DrawTitleScreen(utils::Texture texture, Point2f position)
+{
+	if (g_titleAlpha <= 0.0f)
+	{
+		return; // Completely hidden once faded out — will never reappear
+	}
+	const Point2f centeredPos{
+		position.x - texture.width / 2,
+		position.y - texture.height / 2
+	};
+
+	DrawTexture(texture, centeredPos);
 }
 
 void FreeTextures()
@@ -643,11 +687,12 @@ void FreeTextures()
 
 	// enemy textures 
 	FreeSpriteTextures(g_ShroomAttack);
-	FreeSpriteTextures(g_CharacterIdle);
+	FreeSpriteTextures(g_ShroomIdle);
 	FreeSpriteTextures(g_ShroomRun);
 
 	utils::DeleteTexture(g_ladderTexture);
 	utils::DeleteTexture(g_Coin.texture);
+	utils::DeleteTexture(g_TitleScreenTextTexture);
 	
 }
 
