@@ -48,19 +48,11 @@ enum class EnemyState {
 	attack
 };
 
-#pragma endregion
-
-#pragma region myStructs
-struct Sprite {
-
-	utils::Texture texture;
-	utils::Texture leftTexture;
-	int cols;
-	int frames;
-	float frameTime{ 0.1f };
-	float accumulatedTime;
-	int currentFrame;
-
+enum class GameState
+{
+	playing,
+	victory,
+	gameOver
 };
 
 enum class EnemyType
@@ -89,6 +81,22 @@ enum class BossAttackType
 	jump,
 	slam
 };
+
+#pragma endregion
+
+#pragma region myStructs
+struct Sprite {
+
+	utils::Texture texture;
+	utils::Texture leftTexture;
+	int cols;
+	int frames;
+	float frameTime{ 0.1f };
+	float accumulatedTime;
+	int currentFrame;
+
+};
+
 
 struct Enemy
 {
@@ -136,6 +144,8 @@ const int g_GridWidth{ 32 };
 const int g_GridHeight{ 18 };
 const float tileSize{ g_WindowWidth / static_cast<float>(g_GridWidth) };
 TileType** g_pTileMap{};
+
+GameState g_GameState{ GameState::playing };
 
 // One fixed start, one random room from each pair, and the fixed boss arena.
 const int g_RoomCount{ 4 };
@@ -330,7 +340,7 @@ bool IsPlayerDead();
 void PlayerAttack();
 void UpdatePlayerAttack(float elapsedSec);
 Rectf GetPlayerAttackHitbox();
-void DrawAttackHitbox();
+void DrawPlayerSlash();
 
 // enemy
 void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position);
@@ -378,5 +388,10 @@ void StartBossAttack(Enemy& enemy);
 void UpdateBossMovement(Enemy& enemy, float elapsedSec);
 void HandleBossLanding(Enemy& enemy);
 void DrawBossAttackWarning(const Enemy& enemy);
+
+// endscreens
+void CheckGameState();
+void DrawVictoryScreen();
+void DrawGameOverScreen();
 
 #pragma endregion
