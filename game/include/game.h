@@ -157,6 +157,8 @@ utils::Texture g_arrGrassTileTextures[nrTiles]{};
 utils::Texture g_arrDirtTileTextures[nrTiles]{};
 utils::Texture g_ladderTexture{};
 utils::Texture g_TitleScreenTextTexture{};
+utils::Texture g_VictoryTexture{};
+utils::Texture g_GameOverTexture{};
 CharState g_characterState{};
 Sprite g_CharacterIdle{};
 Sprite g_CharacterRun{};
