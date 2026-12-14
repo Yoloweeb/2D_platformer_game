@@ -283,6 +283,7 @@ void FreeSpriteTextures(Sprite& sprite);
 void LoadTextTexture();
 void DrawTitleScreen(utils::Texture texture, Point2f position);
 void AnimateTitleScreen(float elapsedSec);
+void PrintGameInstructions();
 
 
 // procedural room generation
@@ -393,5 +394,7 @@ void DrawBossAttackWarning(const Enemy& enemy);
 void CheckGameState();
 void DrawVictoryScreen();
 void DrawGameOverScreen();
+
+
 
 #pragma endregion
