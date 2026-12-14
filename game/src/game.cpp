@@ -165,6 +165,20 @@ void Start()
 // Draw your game objects here.
 void Draw()
 {
+	switch (g_GameState)
+	{
+	case GameState::victory:
+		DrawVictoryScreen();
+		return;
+
+	case GameState::gameOver:
+		DrawGameOverScreen();
+		return;
+
+	case GameState::playing:
+		break;
+	}
+
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
 	DrawTitleScreen(g_TitleScreenTextTexture, Point2f{ g_WindowWidth / 2.f, g_WindowHeight / 2.f });
@@ -364,17 +378,22 @@ void GenerateRoomRoute()
 
 void StartNewRun()
 {
+	g_GameState = GameState::playing;
+
 	GenerateRoomRoute();
+
 	g_CoinScore = 0;
 	g_CurrentStage = 0;
+
 	g_MoveLeft = false;
 	g_MoveRight = false;
 	g_ClimbHeld = false;
+
 	ResetPlayerAttack();
 	InitializeRoomEnemies();
 	ResetPlayerHealth();
+
 	LoadCurrentRoom(false);
-	std::cout << "A/D or arrows: move | Space/Up: jump | W by a wall: climb in Rooms 1 and 2 | R: restart\n";
 	
 }
 
@@ -644,6 +663,10 @@ void LoadTextures()
 	// terain detail textures
 	utils::TextureFromFile("./terainTiles/ladder_tile.png", g_ladderTexture);
 	utils::TextureFromFile("./terainTiles/coin_sprite.png", g_Coin.texture);
+
+	utils::TextureFromFile(".endscreens/victorytexture.png", g_VictoryTexture);
+
+	utils::TextureFromFile(".endscreens/gameovertexture.png", g_GameOverTexture);
 }
 
 void FreeSpriteTextures(Sprite& sprite)
@@ -719,6 +742,10 @@ void FreeTextures()
 	utils::DeleteTexture(g_ladderTexture);
 	utils::DeleteTexture(g_Coin.texture);
 	utils::DeleteTexture(g_TitleScreenTextTexture);
+
+	// endscreens
+	utils::DeleteTexture(g_VictoryTexture);
+	utils::DeleteTexture(g_GameOverTexture);
 	
 }
 
@@ -2855,5 +2882,51 @@ void CheckGameState()
 				<< g_CoinScore << '\n';
 		}
 	}
+}
+
+void DrawVictoryScreen()
+{
+	utils::ClearBackground(
+		21 / 255.0f,
+		15 / 255.0f,
+		10 / 255.0f);
+
+	const Rectf destRect
+	{
+		0.f,
+		0.f,
+		g_WindowWidth,
+		g_WindowHeight
+	};
+
+	if (g_VictoryTexture.id != 0)
+	{
+		utils::DrawTexture(g_VictoryTexture, destRect);
+	}
+
+	DrawCoinScore(g_CoinScore);
+}
+
+void DrawGameOverScreen()
+{
+	utils::ClearBackground(
+		21 / 255.0f,
+		15 / 255.0f,
+		10 / 255.0f);
+
+	const Rectf destRect
+	{
+		0.f,
+		0.f,
+		g_WindowWidth,
+		g_WindowHeight
+	};
+
+	if (g_GameOverTexture.id != 0)
+	{
+		utils::DrawTexture(g_GameOverTexture, destRect);
+	}
+
+	DrawCoinScore(g_CoinScore);
 }
 #pragma endregion
