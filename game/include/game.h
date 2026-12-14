@@ -78,6 +78,8 @@ struct Enemy
 	bool isAttacking;
 	float attackTimer;
 	float attackCooldownTimer;
+
+	bool hasAttackHit;
 };
 
 
@@ -158,6 +160,8 @@ const float g_EnemyVerticalRange{ 40.f };
 const float g_EnemyAttackDamage{ 20.f };
 const float g_EnemyAttackWindup{ 0.3f };
 const float g_EnemyAttackCooldown{ 1.f };
+
+const float g_EnemyAttackDuration{ 0.6f };
 
 #pragma endregion
 
