@@ -1038,11 +1038,12 @@ void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int sca
 	{
 		utils::DrawTexture(sprite.leftTexture, destRect, srcRect);
 	}
-	
-
-	// Draw the original sprite in both directions for now.
-	utils::DrawTexture(sprite.texture, destRect, srcRect);
+	else {
+		utils::DrawTexture(sprite.texture, destRect, srcRect);
+	}
 }
+
+//please work
 
 
 #pragma endregion
