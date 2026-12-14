@@ -63,6 +63,12 @@ struct Sprite {
 
 };
 
+enum class EnemyType
+{
+	mushroom,
+	slime
+};
+
 struct Enemy
 {
 	Point2f position;
@@ -80,6 +86,12 @@ struct Enemy
 	float attackCooldownTimer;
 
 	bool hasAttackHit;
+
+	EnemyType type;
+	float size;
+	float moveSpeed;
+	float attackDamage;
+	bool isMoving;
 };
 
 
@@ -151,23 +163,27 @@ float g_AttackCooldownTimer{};
 bool g_HasAttackHit{};
 
 // Enemy
+// Enemy properties
 const float g_EnemySize{ 56.f };
 const float g_EnemyMaxHealth{ 100.f };
-
 const float g_EnemyGravity{ 1800.f };
 const float g_EnemyMoveSpeed{ 100.f };
 
-Enemy g_TestEnemy{};
-
+// Enemy detection
 const float g_EnemyDetectionRange{ 250.f };
 const float g_EnemyAttackRange{ 60.f };
 const float g_EnemyVerticalRange{ 40.f };
 
+// Enemy combat
 const float g_EnemyAttackDamage{ 20.f };
 const float g_EnemyAttackWindup{ 0.3f };
 const float g_EnemyAttackCooldown{ 1.f };
-
 const float g_EnemyAttackDuration{ 0.6f };
+
+// Enemy storage
+const int g_MaxEnemiesPerRoom{ 3 };
+Enemy g_RoomEnemies[g_RoomCount][g_MaxEnemiesPerRoom]{};
+int g_EnemyCount[g_RoomCount]{};
 
 #pragma endregion
 
@@ -252,18 +268,21 @@ bool IsPlayerDead();
 // attack
 void PlayerAttack();
 void UpdatePlayerAttack(float elapsedSec);
-Rectf GetPlayerAttackHitbos();
+Rectf GetPlayerAttackHitbox();
 void DrawAttackHitbox();
 
 // enemy
-void InitializeEnemy();
-void DrawEnemy();
+void InitializeEnemy(Enemy& enemy, Point2f position);
+void InitializeRoomEnemies();
+void DrawEnemy(const Enemy& enemy);
+void DrawEnemies();
 void DamageEnemy(Enemy& enemy, float damage);
 Rectf GetEnemyHitbox(const Enemy& enemy);
 bool IsOverlapping(const Rectf& rect1, const Rectf& rect2);
 void UpdateCombat();
 
-void UpdateEnemy(float elapsedSec);
+void UpdateEnemy(Enemy& enemy, float elapsedSec);
+void UpdateEnemies(float elapsedSec);
 void UpdateEnemyVerticalMovement(Enemy& enemy, float elapsedSec);
 void ResolveEnemyVerticalCollision(Enemy& enemy);
 void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec);
@@ -277,5 +296,7 @@ void EnemyAttack(Enemy& enemy);
 void UpdateEnemyAttack(Enemy& enemy, float elapsedSec);
 Rectf GetEnemyAttackHitbox(const Enemy& enemy);
 Rectf GetPlayerHitbox();
+
+void ResetPlayerAttack();
 
 #pragma endregion
