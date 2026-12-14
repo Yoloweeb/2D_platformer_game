@@ -1253,7 +1253,20 @@ void DrawEnemy()
 		return;
 	}
 
-	utils::SetColor(0.6f, 0.2f, 0.7f);
+	switch (g_TestEnemy.state)
+	{
+	case EnemyState::patrol:
+		utils::SetColor(0.6f, 0.2f, 0.7f);
+		break;
+
+	case EnemyState::chase:
+		utils::SetColor(1.f, 0.6f, 0.f);
+		break;
+
+	case EnemyState::attack:
+		utils::SetColor(1.f, 0.f, 0.f);
+		break;
+	}
 
 	utils::FillRect(g_TestEnemy.position.x,
 		g_TestEnemy.position.y,
@@ -1332,6 +1345,8 @@ void UpdateEnemy(float elapsedSec)
 	{
 		return;
 	}
+
+	UpdateEnemyState(g_TestEnemy);
 
 	float remainingTime{ elapsedSec };
 	const float maxPhysicsStep{ 1.f / 60.f };
