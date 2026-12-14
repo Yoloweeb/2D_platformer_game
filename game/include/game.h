@@ -101,6 +101,16 @@ float g_currentHealth{};
 const float g_DamageCooldown{ 1.f };
 float g_DamageTimer{};
 
+// Player combat
+const float g_PlayerAttackDamage{ 25.f };
+const float g_PlayerAttackRange{ 60.f };
+const float g_PlayerAttackDuration{ 0.2f };
+const float g_PlayerAttackCooldown{ 0.5f };
+
+bool g_IsAttacking{};
+float g_AttackTimer{};
+float g_AttackCooldownTimer{};
+
 #pragma endregion
 
 #pragma region gameFunctions
