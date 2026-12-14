@@ -118,6 +118,7 @@ const float g_PlayerAttackCooldown{ 0.5f };
 bool g_IsAttacking{};
 float g_AttackTimer{};
 float g_AttackCooldownTimer{};
+bool g_HasAttackHit{};
 
 // Enemy
 const float g_EnemySize{ 56.f };
@@ -210,5 +211,8 @@ void DrawAttackHitbox();
 void InitializeEnemy();
 void DrawEnemy();
 void DamageEnemy(Enemy& enemy, float damage);
+Rectf GetEnemyHitbox(const Enemy& enemy);
+bool IsOverlapping(const Rectf& rect1, const Rectf& rect2);
+void UpdateCombat();
 
 #pragma endregion

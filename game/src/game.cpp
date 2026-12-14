@@ -347,6 +347,7 @@ void StartNewRun()
 	g_IsAttacking = false;
 	g_AttackTimer = 0.f;
 	g_AttackCooldownTimer = 0.f;
+	g_HasAttackHit = false;
 	InitializeEnemy();
 	ResetPlayerHealth();
 	LoadCurrentRoom(false);
@@ -1162,6 +1163,7 @@ void PlayerAttack() {
 	{
 		return;
 	}
+	g_HasAttackHit = false;
 
 	g_IsAttacking = true;
 	g_AttackTimer = g_PlayerAttackDuration;
@@ -1266,4 +1268,27 @@ void DamageEnemy(Enemy& enemy, float damage)
 		enemy.isAlive = false;
 	}
 }
+
+Rectf GetEnemyHitbox(const Enemy& enemy)
+{
+	Rectf hitbox
+	{
+		enemy.position.x,
+		enemy.position.y,
+		g_EnemySize,
+		g_EnemySize
+	};
+
+	return hitbox;
+}
+
+bool IsOverlapping(const Rectf& rect1, const Rectf& rect2)
+{
+	return rect1.left < rect2.left + rect2.width &&
+		rect1.left + rect1.width > rect2.left &&
+		rect1.top < rect2.top + rect2.height &&
+		rect1.top + rect1.height > rect2.top;
+}
+
+
 #pragma endregion
