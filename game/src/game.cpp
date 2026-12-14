@@ -165,6 +165,20 @@ void Start()
 // Draw your game objects here.
 void Draw()
 {
+	switch (g_GameState)
+	{
+	case GameState::victory:
+		DrawVictoryScreen();
+		return;
+
+	case GameState::gameOver:
+		DrawGameOverScreen();
+		return;
+
+	case GameState::playing:
+		break;
+	}
+
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
 	DrawTitleScreen(g_TitleScreenTextTexture, Point2f{ g_WindowWidth / 2.f, g_WindowHeight / 2.f });
@@ -364,15 +378,21 @@ void GenerateRoomRoute()
 
 void StartNewRun()
 {
+	g_GameState = GameState::playing;
+
 	GenerateRoomRoute();
+
 	g_CoinScore = 0;
 	g_CurrentStage = 0;
+
 	g_MoveLeft = false;
 	g_MoveRight = false;
 	g_ClimbHeld = false;
+
 	ResetPlayerAttack();
 	InitializeRoomEnemies();
 	ResetPlayerHealth();
+
 	LoadCurrentRoom(false);
 	
 }
