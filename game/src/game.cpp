@@ -374,7 +374,6 @@ void StartNewRun()
 	InitializeRoomEnemies();
 	ResetPlayerHealth();
 	LoadCurrentRoom(false);
-	std::cout << "A/D or arrows: move | Space/Up: jump | W by a wall: climb in Rooms 1 and 2 | R: restart\n";
 	
 }
 
