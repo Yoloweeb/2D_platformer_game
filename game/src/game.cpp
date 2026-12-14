@@ -277,6 +277,11 @@ void OnKeyDownEvent(SDL_Keycode key)
 	default:
 		break;
 	}
+
+	if (key == SDLK_i)
+	{
+		PrintGameInstructions();
+	}
 }
 
 // Called once when a key is released.
@@ -415,23 +420,18 @@ void LoadCurrentRoom(bool spawnAtExit)
 	{
 	case RoomId::start:
 		CopyRoomTemplate(g_StartRoom);
-		std::cout << "Starting room\n";
 		break;
 	case RoomId::room1_1:
 		CopyRoomTemplate(g_Room1_1);
-		std::cout << "Room 1_1\n";
 		break;
 	case RoomId::room1_2:
 		CopyRoomTemplate(g_Room1_2);
-		std::cout << "Room 1_2\n";
 		break;
 	case RoomId::room2_1:
 		CopyRoomTemplate(g_Room2_1);
-		std::cout << "Room 2_1\n";
 		break;
 	case RoomId::room2_2:
 		CopyRoomTemplate(g_Room2_2);
-		std::cout << "Room 2_2\n";
 		break;
 	case RoomId::boss:
 		CopyRoomTemplate(g_BossRoom);
@@ -700,6 +700,23 @@ void AnimateTitleScreen(float elapsedSec)
 			g_titleAlpha = 0.0f;
 		}
 	}
+}
+
+void PrintGameInstructions()
+{
+	std::cout << "\033[1;1;33m-----------------------------------\n"
+		<< "Albert's Wild Adventure\n"
+		<< "-----------------------------------\033[0m\n\n"
+		<< "\033[1;1;31m=====================\n"
+		<< "Game controls (WAD)\n"
+		<< "=====================\033[0m\n\n"
+		<< "\033[36m"
+		<< "A/D - Move left to right\n"
+		<< "W - Climb\n"
+		<< "Space - Jump\n"
+		<< "Left click - Attack\n\n"
+		<< "\033[0m"
+		<< "Help Albert defeat the Silly Slime! \n";
 }
 
 void DrawTitleScreen(utils::Texture texture, Point2f position)
