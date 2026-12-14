@@ -1043,5 +1043,7 @@ void DrawSprite(const Sprite& sprite, CharState state, Point2f position, int sca
 	}
 }
 
+//please work
+
 
 #pragma endregion
