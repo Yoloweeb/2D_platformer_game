@@ -394,7 +394,6 @@ void StartNewRun()
 	g_MoveRight = false;
 	g_ClimbHeld = false;
 
-	ResetPlayerAttack();
 	InitializeRoomEnemies();
 	ResetPlayerHealth();
 
@@ -435,7 +434,6 @@ void LoadCurrentRoom(bool spawnAtExit)
 		break;
 	case RoomId::boss:
 		CopyRoomTemplate(g_BossRoom);
-		std::cout << "Boss arena reached (boss combat not implemented yet).\n";
 		break;
 	}
 
@@ -569,26 +567,22 @@ void InitalizeSprites()
 	g_Slime.cols = 3;
 	g_Slime.frames = 3;
 	g_Slime.frameTime = 0.2f;
-	g_Slime.accumulatedTime = 0;
-	g_Slime.currentFrame = 0;
+
 
 	g_ShroomRun.cols = 8;
 	g_ShroomRun.frames = 8;
 	g_ShroomRun.frameTime = 0.2f;
-	g_ShroomRun.accumulatedTime = 0;
-	g_ShroomRun.currentFrame = 0;
+
 
 	g_ShroomAttack.cols = 6;
 	g_ShroomAttack.frames = 6;
 	g_ShroomAttack.frameTime = 0.1f;
-	g_ShroomAttack.accumulatedTime = 0;
-	g_ShroomAttack.currentFrame = 0;
+
 
 	g_ShroomIdle.cols = 6;
 	g_ShroomIdle.frames = 6;
 	g_ShroomIdle.frameTime = 0.2f;
-	g_ShroomIdle.accumulatedTime = 0;
-	g_ShroomIdle.currentFrame = 0;
+
 
 
 }
@@ -654,9 +648,10 @@ void LoadTextures()
 		"./enemy_sprites/shroom_Attack.png", 
 		"./enemy_sprites/shroom_AttackL.png");
 
-	LoadSpriteTextures(g_Slime,
+	utils::TextureFromFile(
 		"./enemy_sprites/slime_sprite.png",
-		"./enemy_sprites/slime_sprite.png");
+		g_Slime.texture
+	);
 
 	LoadTextTexture();
 
@@ -968,7 +963,6 @@ void DrawCoin(Rectf& dstRect)
 {
 	const float scaler{ 0.7f };
 	const int cols{ g_Coin.cols };
-	const int col{ g_Coin.currentFrame };
 	const float frameWidth{ g_Coin.texture.width / cols};
 	const float frameHeight{ g_Coin.texture.height };
 
@@ -1071,29 +1065,6 @@ void UpdatePlayerHorizontalMovement(float stepTime, float moveDirection)
 	}
 
 	ResolveHorizontalCollision(moveDirection);
-}
-
-// Detect a wall directly against either side of the player's collision box.
-int GetClimbWallDirection()
-{
-	const int firstRow{ static_cast<int>(g_charPos.y / tileSize) };
-	const int lastRow{ static_cast<int>((g_charPos.y + g_PlayerDrawSize - 0.001f) / tileSize) };
-	const int leftCol{ static_cast<int>((g_charPos.x - 0.5f) / tileSize) };
-	const int rightCol{ static_cast<int>((g_charPos.x + g_PlayerDrawSize + 0.5f) / tileSize) };
-
-	for (int row{ firstRow }; row <= lastRow; ++row)
-	{
-		if (g_charPos.x > 0.5f && IsLadder(row, leftCol))
-		{
-			return -1;
-		}
-		if (g_charPos.x + g_PlayerDrawSize < g_WindowWidth - 0.5f &&
-			IsLadder(row, rightCol))
-		{
-			return 1;
-		}
-	}
-	return 0;
 }
 
 // Hold W against a wall to climb. Keep the original jump behaviour otherwise.
@@ -1558,19 +1529,6 @@ Rectf GetPlayerAttackHitbox() {
 	return hitbox;
 }
 
-void DrawAttackHitbox() {
-	if (!g_IsAttacking || IsPlayerDead())
-	{
-		return;
-	}
-
-	const Rectf hitbox{ GetPlayerAttackHitbox() };
-
-	utils::SetColor(1.f, 0.f, 0.f, 0.4f);
-	utils::FillRect(hitbox.left, hitbox.top,
-		hitbox.width, hitbox.height);
-}
-
 void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position)
 {
 	enemy.position = position;
@@ -1588,7 +1546,6 @@ void InitializeEnemy(Enemy& enemy, EnemyType type, Point2f position)
 	case EnemyType::slime:
 		enemy.size = g_BossSize;
 		enemy.maxHealth = g_BossMaxHealth;
-		enemy.moveSpeed = g_BossMoveSpeed;
 		enemy.attackDamage = g_BossAttackDamage;
 		break;
 	}
@@ -2573,7 +2530,6 @@ void StartBossAttack(Enemy& enemy)
 
 	case BossAttackType::slam:
 		enemy.velocityY = -g_BossSlamJumpSpeed;
-		enemy.bossVelocityX = 0.f;
 		break;
 	}
 }
@@ -2763,37 +2719,6 @@ void DrawBossAttackWarning(const Enemy& enemy)
 			8.f);
 
 		break;
-	}
-}
-
-void ResetRoomEnemyAttacks()
-{
-	for (int idx{ 0 };
-		idx < g_EnemyCount[g_CurrentStage];
-		++idx)
-	{
-		Enemy& enemy
-		{
-			g_RoomEnemies[g_CurrentStage][idx]
-		};
-
-		enemy.isAttacking = false;
-		enemy.hasAttackHit = false;
-		enemy.attackTimer = 0.f;
-		enemy.attackCooldownTimer = 0.f;
-
-		enemy.state = EnemyState::patrol;
-		enemy.isMoving = false;
-
-		enemy.animationState = EnemyAnimationState::idle;
-		enemy.currentFrame = 0;
-		enemy.accumulatedTime = 0.f;
-
-		if (enemy.type == EnemyType::slime)
-		{
-			InitializeBossBehaviour(enemy);
-			enemy.velocityY = 0.f;
-		}
 	}
 }
 

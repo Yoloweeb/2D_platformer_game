@@ -18,7 +18,6 @@ enum class TileType {
 	exit,
 	playerSpawn,
 	empty,
-	spikes,
 	ladder,
 	dirt,
 	coin
@@ -180,10 +179,8 @@ bool g_FacingRight{ true };
 bool g_ClimbHeld{};
 bool g_RestartHeld{};
 bool g_IsClimbing{};
-bool g_TookCoin{};
 
 Point2f g_charPos{};
-Point2f g_CoinFollowPos{};
 float g_PlayerVelocityY{};
 const float g_PlayerMoveSpeed{ 250.f };
 const float g_PlayerGravity{ 1800.f };
@@ -236,7 +233,6 @@ int g_EnemyCount[g_RoomCount]{};
 // Boss properties
 const float g_BossSize{ 168.f };
 const float g_BossMaxHealth{ 500.f };
-const float g_BossMoveSpeed{ 80.f };
 const float g_BossAttackDamage{ 30.f };
 float g_titleAlpha{ 1.f };
 Color4f g_textColor{ 0.9f, 0.8f, 0.4f, g_titleAlpha };
@@ -316,10 +312,8 @@ void UpdatePlayerMovement(float elapsedSec, float moveDirection);
 void UpdatePlayerHorizontalMovement(float stepTime, float moveDirection);
 void UpdatePlayerVerticalMovement(float stepTime);
 void HandlePlayerJump();
-int GetClimbWallDirection();
 bool UpdatePlayerClimb(float stepTime);
 void UpdatePlayerAnimation(float elapsedSec, float moveDirection);
-void UpdateCoinPosition(float elapsedSec);
 
 bool IsSolidTile(int row, int col);
 bool IsLadder(int row, int col);
