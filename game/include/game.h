@@ -55,6 +55,14 @@ struct Sprite {
 
 };
 
+struct Enemy
+{
+	Point2f position;
+	float currentHealth;
+	float maxHealth;
+	bool isAlive;
+};
+
 
 
 #pragma endregion
@@ -110,6 +118,12 @@ const float g_PlayerAttackCooldown{ 0.5f };
 bool g_IsAttacking{};
 float g_AttackTimer{};
 float g_AttackCooldownTimer{};
+
+// Enemy
+const float g_EnemySize{ 56.f };
+const float g_EnemyMaxHealth{ 100.f };
+
+Enemy g_TestEnemy{};
 
 #pragma endregion
 
@@ -191,5 +205,10 @@ void PlayerAttack();
 void UpdatePlayerAttack(float elapsedSec);
 Rectf GetPlayerAttackHitbos();
 void DrawAttackHitbox();
+
+// enemy
+void InitializeEnemy();
+void DrawEnemy();
+void DamageEnemy(Enemy& enemy, float damage);
 
 #pragma endregion

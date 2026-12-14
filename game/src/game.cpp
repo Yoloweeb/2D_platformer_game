@@ -165,6 +165,7 @@ void Draw()
 {
 	utils::ClearBackground(21 / 255.0f, 15 / 255.0f, 10 / 255.0f);
 	DrawTileMap();
+	DrawEnemy();
 	DrawAction(g_characterState, g_charPos, 7);
 	DrawAttackHitbox();
 	DrawHealthBar();
@@ -343,6 +344,7 @@ void StartNewRun()
 	g_IsAttacking = false;
 	g_AttackTimer = 0.f;
 	g_AttackCooldownTimer = 0.f;
+	InitializeEnemy();
 	ResetPlayerHealth();
 	LoadCurrentRoom(false);
 	std::cout << "A/D or arrows: move | Space/Up: jump | W by a wall: climb in Rooms 1 and 2 | R: restart\n";
@@ -1223,4 +1225,26 @@ void DrawAttackHitbox() {
 		hitbox.width, hitbox.height);
 }
 
+void InitializeEnemy()
+{
+	g_TestEnemy.position = Point2f{ 600.f, 500.f };
+	g_TestEnemy.maxHealth = g_EnemyMaxHealth;
+	g_TestEnemy.currentHealth = g_TestEnemy.maxHealth;
+	g_TestEnemy.isAlive = true;
+}
+
+void DrawEnemy()
+{
+	if (!g_TestEnemy.isAlive)
+	{
+		return;
+	}
+
+	utils::SetColor(0.6f, 0.2f, 0.7f);
+
+	utils::FillRect(g_TestEnemy.position.x,
+		g_TestEnemy.position.y,
+		g_EnemySize,
+		g_EnemySize);
+}
 #pragma endregion
