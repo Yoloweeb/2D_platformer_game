@@ -1407,9 +1407,24 @@ void UpdateEnemyHorizontalMovement(Enemy& enemy, float elapsedSec)
 		return;
 	}
 
+	if (enemy.state == EnemyState::chase ||
+		enemy.state == EnemyState::attack)
+	{
+		FacePlayer(enemy);
+	}
+
+	if (enemy.state == EnemyState::attack)
+	{
+		return;
+	}
+
 	if (!HasGroundAhead(enemy))
 	{
-		enemy.facingRight = !enemy.facingRight;
+		if (enemy.state == EnemyState::patrol)
+		{
+			enemy.facingRight = !enemy.facingRight;
+		}
+
 		return;
 	}
 
@@ -1449,7 +1464,10 @@ void ResolveEnemyHorizontalCollision(Enemy& enemy)
 			if (IsSolidTile(row, col))
 			{
 				enemy.position.x = col * tileSize - g_EnemySize;
-				enemy.facingRight = false;
+				if (enemy.state == EnemyState::patrol)
+				{
+					enemy.facingRight = false;
+				}
 				return;
 			}
 		}
@@ -1466,7 +1484,10 @@ void ResolveEnemyHorizontalCollision(Enemy& enemy)
 			if (IsSolidTile(row, col))
 			{
 				enemy.position.x = (col + 1) * tileSize;
-				enemy.facingRight = true;
+				if (enemy.state == EnemyState::patrol)
+				{
+					enemy.facingRight = true;
+				}
 				return;
 			}
 		}
@@ -1538,6 +1559,18 @@ void UpdateEnemyState(Enemy& enemy) {
 	else
 	{
 		enemy.state = EnemyState::patrol;
+	}
+}
+
+void FacePlayer(Enemy& enemy)
+{
+	if (g_charPos.x > enemy.position.x)
+	{
+		enemy.facingRight = true;
+	}
+	else if (g_charPos.x < enemy.position.x)
+	{
+		enemy.facingRight = false;
 	}
 }
 #pragma endregion

@@ -242,5 +242,6 @@ void ResolveEnemyHorizontalCollision(Enemy& enemy);
 bool HasGroundAhead(const Enemy& enemy);
 
 void UpdateEnemyState(Enemy& enemy);
+void FacePlayer(Enemy& enemy);
 
 #pragma endregion
